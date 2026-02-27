@@ -1,12 +1,8 @@
-<!-- Template file for README.md for LEIC-ES-2025-26 -->
+# UniVault - Development Report
 
-> [!NOTE] In this file, you will find the structure you should follow to document your mobile app in the README.md file for LEIC-ES-2025-26. It is a single file with guidelines. You can add more sections, but for assessment reasons and automation, please make sure to include all sections of this template. Your professors will clarify about specificities of your app.
+Welcome to the documentation of UniVault !
 
-# _[your product name]_ Development Report
-
-Welcome to the documentation of _[your product name]_!
-
-This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about _[your product name]_, starting from an high-level vision and going into low-level implementation decisions. 
+This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about UniVault, starting from an high-level vision and going into low-level implementation decisions. 
 
 It is organised by the following activities: 
 
@@ -34,11 +30,10 @@ Please contact us!
 
 Thank you!
 
-* team member name and email
-* team member name and email
-* team member name and email
-* team member name and email
-* team member name and email
+Camila Silva - up202109812@fe.up.pt
+Helena Rocha - up202407255@up.pt
+João Martins - up202404550@up.pt
+Manuel Sousa - up202407257@up.pt
 
 ---
 ## Business Modelling
