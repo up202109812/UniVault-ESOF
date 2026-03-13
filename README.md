@@ -1,6 +1,6 @@
 # UniVault - Development Report
 
-Welcome to the documentation of UniVault !
+Welcome to the documentation of UniVault - Your study resources, all in one place!
 
 This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about UniVault, starting from an high-level vision and going into low-level implementation decisions. 
 
@@ -30,10 +30,10 @@ Please contact us!
 
 Thank you!
 
-Camila Silva - up202109812@fe.up.pt
-Helena Rocha - up202407255@up.pt
-João Martins - up202404550@up.pt
-Manuel Sousa - up202407257@up.pt
+* Camila Silva - up202109812@fe.up.pt
+* Helena Rocha - up202407255@up.pt
+* João Martins - up202404550@up.pt
+* Manuel Sousa - up202407257@up.pt
 
 ---
 ## Business Modelling
@@ -43,7 +43,8 @@ Business modeling in software development involves defining the product's vision
 ### Product Vision
 
 UniVault is an initiative designed to compile and organize study content for all of the FEUP community.
-Our objective is to ensure that every student has easy access to study content  that resonates with their own study methods and style in order to prevent them from feeling lost. Therefore, we figured there is a need for it to be compiled and easily accessed by all community.
+
+Our objective is to ensure that every student has easy access to study content that resonates with their own study methods and style in order to prevent them from feeling lost. Therefore, we figured there is a need for it to be compiled and easily accessed by all community.
 
 
 ### Features and Assumptions
