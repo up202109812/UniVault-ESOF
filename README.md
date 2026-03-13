@@ -48,14 +48,12 @@ Our objective is to ensure that every student has easy access to study content t
 
 
 ### Features and Assumptions
-<!-- 
-Indicate an  initial/tentative list of high-level features - high-level capabilities or desired services of the system that are necessary to deliver benefits to the users.
- - Feature XPTO - a few words to briefly describe the feature
- - Feature ABCD - ...
-...
 
-Optionally, indicate an initial/tentative list of assumptions that you are doing about the app and dependencies of the app to other systems.
--->
+ - Earn Credits - users can earn credits by upload resumes.
+ - Spend Credits - users can spend their credits in other users resumes to watch it.
+ - Filters - users can filter the resumes by course and degree, so the search is more effective.
+ - Search bar - users can search exactly what they want to find something or someone in a more direct way.
+ - Elimitade resumes - users can eliminate their own resumes from rhe app.
 
 ## Requirements
 
