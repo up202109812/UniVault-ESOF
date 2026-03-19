@@ -2,7 +2,7 @@
 
 Welcome to the documentation of UniVault - Your study resources, all in one place!
 
-This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about UniVault, starting from an high-level vision and going into low-level implementation decisions. 
+This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about UniVault, starting from a high-level vision and going into low-level implementation decisions. 
 
 It is organised by the following activities: 
 
@@ -44,14 +44,14 @@ Business modeling in software development involves defining the product's vision
 
 UniVault aims to become the central hub for sharing and accessing high-quality study resources within the FEUP community, enabling students to collaboratively improve academic success through a credit-based knowledge exchange system.
 
-Our objective is to ensure that every student has easy access to study content that resonates with their own study methods and style in order to prevent them from feeling lost. Therefore, we figured there is a need for it to be compiled and easily accessed by all community.
+Our objective is to ensure that every student has easy access to study content that resonates with their own study methods and style in order to prevent them from feeling lost. To achieve this, we devised UniVault, a centralized platform that allows students to share and access study materials efficiently.
 
 ### Features and Assumptions
 
- - Upload Materials – users can upload study materials (PDFs, summaries, notes) to share with others.
+ - Upload Materials - users can upload study materials (PDFs, summaries, notes) to share with others.
  - Delete Materials - users can remove their own uploaded materials.
  - Earn Credits - users can earn credits by uploading study materials.
- - Spend Credits - users can spend their credits to acess other users' materials.
+ - Spend Credits - users can spend their credits to access materials shared by other users.
  - Filters - users can filter materials by course and degree.
  - Search Bar - users can search directly for materials or users.
 
@@ -81,10 +81,15 @@ After the user story text, you should add a draft of the corresponding user inte
 **Acceptance tests**.
 For each user story you should write also the acceptance tests (textually in [Gherkin](https://cucumber.io/docs/gherkin/reference/)), i.e., a description of scenarios (situations) that will help to confirm that the system satisfies the requirements addressed by the user story.
 
+
 **Value and effort**.
 At the end, it is good to add a rough indication of the value of the user story to the customers (e.g. [MoSCoW](https://en.wikipedia.org/wiki/MoSCoW_method) method) and the team should add an estimation of the effort to implement it using points in a kind-of-a Fibonnacci scale (1,2,3,5,8,13,20,40, no idea).
 
 -->
+
+**- Acceptance Tests**
+
+Acceptance tests are defined for each user story using the Gherkin syntax (Given–When–Then). They describe the expected behavior of the system from the user's perspective and ensure that each requirement is properly implemented and validated.
 
 ### Domain model
 
