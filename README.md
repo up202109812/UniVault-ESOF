@@ -42,10 +42,9 @@ Business modeling in software development involves defining the product's vision
 
 ### Product Vision
 
-UniVault is an initiative designed to compile and organize study content for all of the FEUP community.
+UniVault aims to become the central hub for sharing and accessing high-quality study resources within the FEUP community, enabling students to collaboratively improve academic success through a credit-based knowledge exchange system.
 
 Our objective is to ensure that every student has easy access to study content that resonates with their own study methods and style in order to prevent them from feeling lost. Therefore, we figured there is a need for it to be compiled and easily accessed by all community.
-
 
 ### Features and Assumptions
 
