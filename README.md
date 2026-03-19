@@ -48,11 +48,12 @@ Our objective is to ensure that every student has easy access to study content t
 
 ### Features and Assumptions
 
- - Earn Credits - users can earn credits by upload resumes.
- - Spend Credits - users can spend their credits in other users resumes to watch it.
- - Filters - users can filter the resumes by course and degree, so the search is more effective.
- - Search bar - users can search exactly what they want to find something or someone in a more direct way.
- - Elimitade resumes - users can eliminate their own resumes from rhe app.
+ - Upload Materials – users can upload study materials (PDFs, summaries, notes) to share with others.
+ - Delete Materials - users can remove their own uploaded materials.
+ - Earn Credits - users can earn credits by uploading study materials.
+ - Spend Credits - users can spend their credits to acess other users' materials.
+ - Filters - users can filter materials by course and degree.
+ - Search Bar - users can search directly for materials or users.
 
 ## Requirements
 
