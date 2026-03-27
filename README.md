@@ -93,10 +93,12 @@ Acceptance tests are defined for each user story using the Gherkin syntax (Given
 
 ### Domain model
 
-<!-- 
-To better understand the context of the software system, it is useful to have a simple UML class diagram with all and only the key concepts (names, attributes) and relationships involved of the problem domain addressed by your app. 
-Also provide a short textual description of each concept (domain class). 
--->
+The UniVault domain model represents a platform where students can share and access study materials using a credit-based system.
+
+Students can publish and purchase materials. Each student has personal information and a credit balance that is updated through transactions. 
+Transactions represent the exchange of credits, either when a student spends credits to unlcock materials or earns them by having other users unlocking their published content.
+
+Materials are uploaded by students and are associated with courses. Courses are linked to degrees and help organize materials by academic context.
 
 ![DomainModel](images/domain_uml.png)
 
@@ -113,27 +115,25 @@ In this section you should start by briefly describing the components of the pro
 
 
 ### Logical architecture
-<!--
-The purpose of this subsection is to document the high-level logical structure of the code (Logical View), using a UML diagram with logical packages, without the worry of allocating to components, processes or machines.
 
-It can be beneficial to present the system in a horizontal decomposition, defining layers and implementation concepts, such as the user interface, business logic and concepts.
+The UniVault application follows a layered architecture composed of three main components and external services.
 
-Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticketing System (to be accompanied by a short description of each package):
+The UI layer is responsible for rendering the application and handling user interactions, such as searching, uploading, and accessing materials. It communicates with the Business Logic layer, which processes core functionalities including authentication, credit management, material access, and filtering. 
 
-![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
--->
+The Data Access component, part of the app, manages communication with external services. External services handle authentication and data storage, ensuring secure login and persistence of user information, materials, and transactions.
+
+![LogicalView](images/logical_architecture.png)
 
 
 ### Physical architecture
-<!--
-The goal of this subsection is to document the high-level physical structure of the software system (machines, connections, software components installed, and their dependencies) using UML deployment diagrams (Deployment View) or component diagrams (Implementation View), separate or integrated, showing the physical structure of the system.
 
-It should describe also the technologies considered and justify the selections made. Examples of technologies relevant for ESOF are, for example, frameworks for mobile applications (such as Flutter).
+The UniVault system follows a client-server architecture supported by Firebase cloud services.
 
-Example of _UML deployment diagram_ showing a _deployment view_ of the Eletronic Ticketing System (please notice that, instead of software components, one should represent their physical/executable manifestations for deployment, called artifacts in UML; the diagram should be accompanied by a short description of each node and artifact):
+Users interact with the application through the UniVault app developed in Flutter, running on their device and using local storage when needed. 
 
-![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
--->
+The app communicates with Firebase services, in which Firebase Authentication manages user login and security, while Firestore Database stores application data such as users, materials, and transactions. Firebase Storage is used to store uploaded study materials like PDFs and documents.
+
+![PhysicalArchitecture](images/physical_architecture.png)
 
 
 ### Functional prototype
