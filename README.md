@@ -179,25 +179,25 @@ The goal was to identify common problems when searching for study resources and 
 The first interview was conducted with a second-year LEIC student who frequently relies on past exams and shared summaries to prepare for evaluations.
 The student reported that study materials are currently spread across multiple platforms such as WhatsApp groups and shared drives, making them difficult to organize and verify. A major concern mentioned was the lack of reliability and quality control of available materials.
 The following features were identified as essential:
-•	Ability to search materials by course unit 
-•	Filtering by academic year 
-•	Rating system to evaluate material quality 
-•	Removal or prevention of duplicate files 
+-	Ability to search materials by course unit 
+-	Filtering by academic year 
+-	Rating system to evaluate material quality 
+-	Removal or prevention of duplicate files 
 The participant emphasized that saving time when searching for reliable resources would be the main benefit of such an application.
 
 **Interview 2 — L.EGI Student (3rd Year)**
 The second interview involved a third-year L.EGI student who regularly creates personal summaries and study notes.
 This student expressed interest in contributing materials but highlighted the lack of motivation in existing sharing systems, mainly because authorship is not recognized. The participant stated that contributors should receive visible credit for their work.
 The following features were considered important:
-•	Visibility of downloads or usage statistics 
-•	Simple and fast upload process 
-•	Organized repository structured according to FEUP courses 
+-	Visibility of downloads or usage statistics 
+-	Simple and fast upload process 
+-	Organized repository structured according to FEUP courses 
 The interview also revealed that recognition and ease of contribution are key factors encouraging students to share materials.
 
 **From the interviews, some insights were identified:**
-•	Students require a centralized and organized repository of study materials. 
-•	Trust and quality validation mechanisms are essential. 
-•	Contributors are more willing to share content when recognition is provided. 
+-	Students require a centralized and organized repository of study materials. 
+-	Trust and quality validation mechanisms are essential. 
+- Contributors are more willing to share content when recognition is provided. 
 
 
 
