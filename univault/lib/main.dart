@@ -4,122 +4,213 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+//Resumo no Marketplace
+class Note {
+  final String title;
+  final String keyword;
+  final int price;
+  final String preview;
+  final String fullContent;
+  bool unlocked;
+
+  Note({
+    required this.title,
+    required this.keyword,
+    required this.price,
+    required this.preview,
+    required this.fullContent,
+    this.unlocked = false,
+  });
+}
+
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  int credits = 20; //saldo inicial
+  final List<String> history = []; //histórico de resumos desbloqueados
+  final TextEditingController searchController = TextEditingController();
+
+  final Note note = Note( //resumo usado na simulação/teste
+    title: 'Programação - Arrays',
+    keyword: 'arrays',
+    price: 5,
+    preview: 'Resumo sobre arrays...',
+    fullContent: 'Conteúdo completo: arrays na programação.',
+  );
+
+  bool searchPerformed = false; //se alguma pesquisa já foi ou não feita
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+      home: Builder( //ATENÇÃO QUE AQUI TEM DE SER BUILDER PARA SIMULAR
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text('Student Marketplace')),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: ListView(
+              children: [
+                //saldo atual, a key valida o valor
+                Text('Credits: $credits', key: const Key('creditsText')),
+                const SizedBox(height: 16),
+
+                //barra de pesquisa da palavra-chave
+                TextField(
+                  key: const Key('searchField'),
+                  controller: searchController,
+                  decoration: const InputDecoration(
+                    labelText: 'Search subject or keyword',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                //botão que pesquisa
+                ElevatedButton(
+                  key: const Key('searchButton'),
+                  onPressed: () {
+                    setState(() {
+                      searchPerformed = true;
+                    });
+                  },
+                  child: const Text('Search'),
+                ),
+
+                const SizedBox(height: 24),
+
+                //mostra o resultado se a pesquisa tiver sido feita corretamente
+                //no caso é se a pesquisa for igual à keyword arrays
+                if (searchPerformed &&
+                    searchController.text.toLowerCase().contains(note.keyword))
+                  Card(
+                    child: ListTile(
+                      key: const Key('noteResult'),
+                      title: Text(note.title),
+                      subtitle: Text('Price: ${note.price} credits'),
+                      trailing: ElevatedButton(
+                        key: const Key('openNoteButton'),
+                        onPressed: () {
+                          Navigator.push( //preview do resumo
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => NoteDetailScreen(
+                                note: note,
+                                credits: credits,
+                                onUnlock: () { //ao desblquear
+                                  setState(() { 
+                                    credits -= note.price; //nmr crédtios baixa
+                                    note.unlocked = true; //nota fica como desbloqueada
+                                    history.add('${note.title} unlocked');
+                                  });
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                        child: const Text('Open'),
+                      ),
+                    ),
+                  ),
+
+                const SizedBox(height: 24),
+                const Divider(),
+                //histórico
+                const Text('History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+
+                if (history.isEmpty)
+                  const Text('No unlocks yet', key: Key('emptyHistory'))
+                else
+                  ...history.map(
+                    (item) => Text(item, key: Key('historyItem_$item')),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+//detalhes do resumo: preview, preço, desbloqueamento total
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+class NoteDetailScreen extends StatefulWidget {
+  final Note note;
+  final int credits;
+  final VoidCallback onUnlock;
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+  const NoteDetailScreen({
+    super.key,
+    required this.note,
+    required this.credits,
+    required this.onUnlock,
+  });
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<NoteDetailScreen> createState() => _NoteDetailScreenState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+//aqui controla se o resumo já está completamente acessível
+class _NoteDetailScreenState extends State<NoteDetailScreen> {
+  late bool unlocked;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  @override
+  void initState() {
+    super.initState();
+    unlocked = widget.note.unlocked;
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+      appBar: AppBar(title: Text(widget.note.title)),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            //preço em créditos
+            Text('Price: ${widget.note.price} credits', key: const Key('priceText')),
+            const SizedBox(height: 8),
+            //preview
+            Text('Preview: ${widget.note.preview}', key: const Key('previewText')),
+            const SizedBox(height: 16),
+
+            if (!unlocked) //enquanto estiver bloqueada mostra o butão unlock
+              ElevatedButton(
+                key: const Key('unlockButton'),
+                onPressed: () {
+                  if (widget.credits >= widget.note.price) {
+                    widget.onUnlock(); //só pode desbloquear se tiver número de créditos suficiente
+                    setState(() {
+                      unlocked = true;
+                    });
+                  }
+                },
+                child: const Text('Unlock'),
+              ),
+
+            const SizedBox(height: 16),
+
+            if (unlocked) //depois do unlock, acesso total ao resumo
+              Text(
+                widget.note.fullContent,
+                key: const Key('fullContentText'),
+              )
+            else
+              const Text(
+                'Full content locked',
+                key: Key('lockedText'),
+              ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
     );
   }
 }
