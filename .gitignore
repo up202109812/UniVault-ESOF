@@ -1,0 +1,45 @@
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.g.dart
+
+# Dependencies (don't ignore pubspec.lock for apps)
+.pub-cache/
+.pub/
+
+# IDE – VS Code
+.vscode/
+
+# IDE – Android Studio / IntelliJ
+.idea/
+*.iml
+.idea/workspace.xml
+.idea/runConfigurations/
+deviceStreaming.xml
+Dart_Packages.xml
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# Coverage
+coverage/
+lcov.info
+
+# macOS
+.DS_Store
+
+# Environment / secrets
+.env
+*.env
