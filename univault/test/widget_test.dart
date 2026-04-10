@@ -4,49 +4,75 @@ import 'package:univault/main.dart'; // adjust to your package name
 
 void main() {
 
-  // --- WIDGET TESTS ---
-
-  testWidgets('Counter starts at 0', (WidgetTester tester) async {
+  testWidgets('App shows initial credits of 20', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Finds the text '0' on screen
-    expect(find.text('0'), findsOneWidget);
+    expect(find.byKey(const Key('creditsText')), findsOneWidget);
+    expect(find.text('Credits: 20'), findsOneWidget);
   });
 
-  testWidgets('Counter increments when button is tapped', (WidgetTester tester) async {
+  testWidgets('Search field and button exist', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Tap the + button
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump(); // rebuild the widget
-
-    // Now it should show 1
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('0'), findsNothing);
+    expect(find.byKey(const Key('searchField')), findsOneWidget);
+    expect(find.byKey(const Key('searchButton')), findsOneWidget);
   });
 
-  testWidgets('Tapping button 3 times shows 3', (WidgetTester tester) async {
+  testWidgets('Searching "arrays" shows the note result', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.enterText(find.byKey(const Key('searchField')), 'arrays');
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
 
-    expect(find.text('3'), findsOneWidget);
+    expect(find.byKey(const Key('noteResult')), findsOneWidget);
+    expect(find.text('Programação - Arrays'), findsOneWidget);
   });
 
-  testWidgets('AppBar title is correct', (WidgetTester tester) async {
+  testWidgets('Searching unknown keyword shows no result', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    expect(find.text('Flutter Demo Home Page'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('searchField')), 'calculus');
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('noteResult')), findsNothing);
   });
 
-  // --- UNIT TEST ---
+  testWidgets('History is empty initially', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-  test('Counter increments correctly in logic', () {
-    int counter = 0;
-    counter++; // simulates _incrementCounter
-    expect(counter, 1);
+    expect(find.byKey(const Key('emptyHistory')), findsOneWidget);
+  });
+
+  testWidgets('Unlocking a note deducts credits', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    // Search for the note
+    await tester.enterText(find.byKey(const Key('searchField')), 'arrays');
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
+
+    // Open the note
+    await tester.tap(find.byKey(const Key('openNoteButton')));
+    await tester.pumpAndSettle();
+
+    // Unlock it
+    await tester.tap(find.byKey(const Key('unlockButton')));
+    await tester.pumpAndSettle();
+
+    // Go back
+    final NavigatorState navigator = tester.state(find.byType(Navigator));
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    // Credits should now be 15 (20 - 5)
+    expect(find.text('Credits: 15'), findsOneWidget);
   });
 }
