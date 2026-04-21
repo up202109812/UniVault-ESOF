@@ -107,7 +107,7 @@ class DatabaseService {
     });
   }
 
-  static Future<List<Note>> getAllNotes() async {
+  static Future<List<Material>> getAllNotes() async {
     final db = await database;
     final maps = await db.query('notes');
     return maps.map((map) => Note(
