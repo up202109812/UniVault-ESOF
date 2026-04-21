@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/marketplace/marketplace.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MyApp());
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -13,22 +11,22 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  int credits = 5; // créditos iniciais
+  int credits = 5;
+
+  void updateCredits(int newCredits) {
+    setState(() {
+      credits = newCredits;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UniVault',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB22222)),
-        useMaterial3: true,
-      ),
+      theme: ThemeData(primarySwatch: Colors.red),
       home: MarketplaceScreen(
         credits: credits,
-        onCreditsChanged: (newCredits) {
-          setState(() => credits = newCredits);
-        },
+        onCreditsChanged: updateCredits,
       ),
     );
   }
