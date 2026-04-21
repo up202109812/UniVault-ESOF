@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/material.dart';
-import '../../services/database.dart';      // ATENÇÃO: depois será firestore_service.dart
-import 'material_detail.dart';      // nome corrigido
+import '../../services/database.dart';
+import 'material_detail.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
@@ -30,8 +30,18 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _loadMaterials() async {
-    // Atenção: DatabaseService.getAllNotes() deve ser adaptado para retornar List<Material>
-    final materials = await DatabaseService.getAllNotes(); // depois será FirestoreService.getMaterials()
+    final notes = await DatabaseService.getAllNotes();
+    final materials = notes.map((note) => Material(
+      id: note.keyword,
+      title: note.title,
+      description: note.preview,
+      fileURL: '',
+      type: MaterialType.pdf,
+      unlockCost: note.price,
+      likeCount: 0,
+      authorId: note.author,
+      courseId: note.course,
+    )).toList();
     setState(() {
       allMaterials = materials;
       isLoading = false;
@@ -252,7 +262,7 @@ class _MaterialCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          material.author,
+                          'Autor ID: ${material.authorId}',
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey.shade600,
