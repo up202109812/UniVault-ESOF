@@ -1,23 +1,53 @@
+import 'material_type.dart';
+
 class Material {
+  final String id;
   final String title;
-  final String keyword;
-  final int price;
-  final String preview;
-  final String fullContent;
-  final String author;
-  final String course;
-  final String subject;
-  bool unlocked;
+  final String description;
+  final String fileURL;
+  final MaterialType type;
+  int unlockCost;
+  int likeCount;
+  final String authorId;
+  final String courseId;
 
   Material({
+    required this.id,
     required this.title,
-    required this.keyword,
-    required this.price,
-    required this.preview,
-    required this.fullContent,
-    required this.author,
-    required this.course,
-    required this.subject,
-    this.unlocked = false,
+    required this.description,
+    required this.fileURL,
+    required this.type,
+    this.unlockCost = 5,
+    this.likeCount = 0,
+    required this.authorId,
+    required this.courseId,
   });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'fileURL': fileURL,
+      'type': type.index,
+      'unlockCost': unlockCost,
+      'likeCount': likeCount,
+      'authorId': authorId,
+      'courseId': courseId,
+    };
+  }
+
+  factory Material.fromMap(Map<String, dynamic> map) {
+    return Material(
+      id: map['id'],
+      title: map['title'],
+      description: map['description'],
+      fileURL: map['fileURL'],
+      type: MaterialType.values[map['type']],
+      unlockCost: map['unlockCost'],
+      likeCount: map['likeCount'],
+      authorId: map['authorId'],
+      courseId: map['courseId'],
+    );
+  }
 }

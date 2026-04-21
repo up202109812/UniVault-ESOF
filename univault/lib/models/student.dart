@@ -1,13 +1,13 @@
 class Student {
-  final String studentNumber; // número de estudante da feup
+  final String id;
   final String name;
-  final String email; // email @up.pt
-  int credits;    
+  final String email;
+  int creditBalance;
 
   Student({
-    required this.studentNumber,
+    required this.id,
     required this.name,
     required this.email,
-    this.credits = 5,
+    this.creditBalance = 5,
   });
 }
