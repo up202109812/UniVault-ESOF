@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../models/note.dart';
-import '../../services/database.dart';
-import 'note_detail.dart';
+import '../../models/material.dart';
+import '../../services/database.dart';      // ATENÇÃO: depois será firestore_service.dart
+import 'material_detail.dart';      // nome corrigido
 
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
@@ -20,28 +20,29 @@ class MarketplaceScreen extends StatefulWidget {
 class _MarketplaceScreenState extends State<MarketplaceScreen> {
   final TextEditingController searchController = TextEditingController();
   String searchQuery = '';
-  List<Note> allNotes = [];
+  List<Material> allMaterials = [];
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadNotes();
+    _loadMaterials();
   }
 
-  Future<void> _loadNotes() async {
-    final notes = await DatabaseService.getAllNotes();
+  Future<void> _loadMaterials() async {
+    // Atenção: DatabaseService.getAllNotes() deve ser adaptado para retornar List<Material>
+    final materials = await DatabaseService.getAllNotes(); // depois será FirestoreService.getMaterials()
     setState(() {
-      allNotes = notes;
+      allMaterials = materials;
       isLoading = false;
     });
   }
 
-  List<Note> get filteredNotes {
-    if (searchQuery.isEmpty) return allNotes;
+  List<Material> get filteredMaterials {
+    if (searchQuery.isEmpty) return allMaterials;
     final query = searchQuery.toLowerCase();
-    return allNotes
-        .where((note) => note.title.toLowerCase().contains(query))
+    return allMaterials
+        .where((material) => material.title.toLowerCase().contains(query))
         .toList();
   }
 
@@ -148,7 +149,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                               color: Color(0xFFB22222),
                             ),
                           )
-                        : filteredNotes.isEmpty
+                        : filteredMaterials.isEmpty
                             ? const Center(
                                 child: Text(
                                   'Nenhum resumo encontrado.',
@@ -157,15 +158,15 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                                 ),
                               )
                             : ListView.builder(
-                                itemCount: filteredNotes.length,
+                                itemCount: filteredMaterials.length,
                                 itemBuilder: (context, index) {
-                                  final note = filteredNotes[index];
-                                  return _NoteCard(
-                                    note: note,
+                                  final material = filteredMaterials[index];
+                                  return _MaterialCard(
+                                    material: material,
                                     credits: widget.credits,
                                     onUnlock: () {
                                       widget.onCreditsChanged(
-                                        widget.credits - note.price,
+                                        widget.credits - material.unlockCost,
                                       );
                                     },
                                   );
@@ -182,13 +183,13 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 }
 
-class _NoteCard extends StatelessWidget {
-  final Note note;
+class _MaterialCard extends StatelessWidget {
+  final Material material;
   final int credits;
   final VoidCallback onUnlock;
 
-  const _NoteCard({
-    required this.note,
+  const _MaterialCard({
+    required this.material,
     required this.credits,
     required this.onUnlock,
   });
@@ -200,8 +201,8 @@ class _NoteCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => NoteDetailScreen(
-              note: note,
+            builder: (_) => MaterialDetailScreen(
+              material: material,
               credits: credits,
               onUnlock: onUnlock,
             ),
@@ -243,7 +244,7 @@ class _NoteCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          note.title,
+                          material.title,
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -251,7 +252,7 @@ class _NoteCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          note.author,
+                          material.author,
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey.shade600,

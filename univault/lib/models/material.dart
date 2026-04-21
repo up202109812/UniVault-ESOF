@@ -1,4 +1,4 @@
-class Note {
+class Material {
   final String title;
   final String keyword;
   final int price;
@@ -9,7 +9,7 @@ class Note {
   final String subject;
   bool unlocked;
 
-  Note({
+  Material({
     required this.title,
     required this.keyword,
     required this.price,

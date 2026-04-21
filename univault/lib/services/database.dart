@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../models/note.dart';
-import '../models/user.dart';
+import '../models/material.dart';
+import '../models/student.dart';
 
 class DatabaseService {
   static Database? _database;

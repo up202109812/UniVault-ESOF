@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
-import '../../models/note.dart';
+import '../../models/material.dart';  // modelo Material (substitui Note)
 
-class NoteDetailScreen extends StatefulWidget {
-  final Note note;
+class MaterialDetailScreen extends StatefulWidget {
+  final Material material;
   final int credits;
   final VoidCallback onUnlock;
 
-  const NoteDetailScreen({
+  const MaterialDetailScreen({
     super.key,
-    required this.note,
+    required this.material,
     required this.credits,
     required this.onUnlock,
   });
 
   @override
-  State<NoteDetailScreen> createState() => _NoteDetailScreenState();
+  State<MaterialDetailScreen> createState() => _MaterialDetailScreenState();
 }
 
-class _NoteDetailScreenState extends State<NoteDetailScreen> {
+class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   late bool unlocked;
 
   @override
   void initState() {
     super.initState();
-    unlocked = widget.note.unlocked;
+    unlocked = widget.material.unlocked;  // assumindo que Material tem unlocked (ou gerido externamente)
   }
 
   @override
@@ -43,7 +43,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                 ),
                 Expanded(
                   child: Text(
-                    widget.note.title,
+                    widget.material.title,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -92,7 +92,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                             const Icon(Icons.person_outline, size: 18, color: Colors.grey),
                             const SizedBox(width: 6),
                             Text(
-                              widget.note.author,
+                              widget.material.author,
                               style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                             ),
                           ],
@@ -104,7 +104,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                             const Icon(Icons.school_outlined, size: 18, color: Colors.grey),
                             const SizedBox(width: 6),
                             Text(
-                              '${widget.note.course} · ${widget.note.subject}',
+                              '${widget.material.course} · ${widget.material.subject}',
                               style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                             ),
                           ],
@@ -116,7 +116,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                             const Icon(Icons.monetization_on_outlined, size: 18, color: Colors.grey),
                             const SizedBox(width: 6),
                             Text(
-                              '${widget.note.price} créditos',
+                              '${widget.material.unlockCost} créditos',  // alterado de price para unlockCost
                               key: const Key('priceText'),
                               style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                             ),
@@ -153,7 +153,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          widget.note.preview,
+                          widget.material.preview,  // manter preview por enquanto
                           key: const Key('previewText'),
                           style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
                         ),
@@ -189,7 +189,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            widget.note.fullContent,
+                            widget.material.fullContent,
                             key: const Key('fullContentText'),
                             style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
                           ),
@@ -227,7 +227,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                           child: ElevatedButton(
                             key: const Key('unlockButton'),
                             onPressed: () {
-                              if (widget.credits >= widget.note.price) {
+                              if (widget.credits >= widget.material.unlockCost) {
                                 widget.onUnlock();
                                 setState(() => unlocked = true);
                               } else {
@@ -248,7 +248,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
                               ),
                             ),
                             child: Text(
-                              'Desbloquear por ${widget.note.price} créditos',
+                              'Desbloquear por ${widget.material.unlockCost} créditos',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                             ),
                           ),
