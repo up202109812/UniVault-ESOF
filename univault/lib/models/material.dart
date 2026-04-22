@@ -1,6 +1,6 @@
 import 'material_type.dart';
 
-class Material {
+class StudyMaterial {
   final String id;
   final String title;
   final String description;
@@ -11,7 +11,7 @@ class Material {
   final String authorId;
   final String courseId;
 
-  Material({
+  StudyMaterial({
     required this.id,
     required this.title,
     required this.description,
@@ -37,8 +37,8 @@ class Material {
     };
   }
 
-  factory Material.fromMap(Map<String, dynamic> map) {
-    return Material(
+  factory StudyMaterial.fromMap(Map<String, dynamic> map) {
+    return StudyMaterial(
       id: map['id'],
       title: map['title'],
       description: map['description'],
