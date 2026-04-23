@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../models/material.dart';
-// '../../services/database.dart';
 import 'material_detail.dart';
 import '../../services/firestore.dart';
+import '../../widgets/credit_badge.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
@@ -136,7 +136,13 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               ),
             ],
           ),
-          const Icon(Icons.notifications_outlined, color: Colors.white, size: 28),
+          Row(
+            children: [
+              const Icon(Icons.notifications_outlined, color: Colors.white, size: 28),
+              const SizedBox(width: 12),
+              CreditBadge(credits: widget.credits),
+            ],
+          ),
         ],
       ),
     );
