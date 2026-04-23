@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../models/material.dart';
-import '../../services/database.dart';
+// '../../services/database.dart';
 import 'material_detail.dart';
+import '../../services/firestore.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
@@ -30,21 +31,13 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _loadMaterials() async {
-    try {
-      print("A carregar materiais...");
-      final materials = await DatabaseService.getAllMaterials();
-      print("Materiais carregados: ${materials.length}");
-      setState(() {
-        allMaterials = materials;
-        isLoading = false;
-      });
-    } catch (e, stack) {
-      print("ERRO ao carregar materiais: $e");
-      print(stack);
-      setState(() {
-        isLoading = false;
-      });
-    }
+    print("Chamando FirestoreService.getMaterials()...");
+    final materials = await FirestoreService.getMaterials();
+    print("Materiais recebidos: ${materials.length}");
+    setState(() {
+      allMaterials = materials;
+      isLoading = false;
+    });
   }
 
   List<StudyMaterial> get filteredMaterials {
