@@ -1,33 +1,15 @@
 import 'package:flutter/material.dart';
 import 'screens/auth/login.dart';
 import 'screens/marketplace/marketplace.dart';
+import 'screens/upload/upload.dart';
+import 'services/database.dart';
 
 void main() {
   runApp(const UniVaultApp());
 }
 
-class UniVaultApp extends StatefulWidget {
+class UniVaultApp extends StatelessWidget {
   const UniVaultApp({super.key});
-
-  @override
-  State<UniVaultApp> createState() => _UniVaultAppState();
-}
-
-class _UniVaultAppState extends State<UniVaultApp> {
-  int credits = 5;
-  bool loggedIn = false;
-
-  void updateCredits(int newCredits) {
-    setState(() {
-      credits = newCredits;
-    });
-  }
-
-  void loginSuccess() {
-    setState(() {
-      loggedIn = true;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,13 +28,77 @@ class _UniVaultAppState extends State<UniVaultApp> {
           ),
         ),
       ),
-      home: loggedIn
-          ? MarketplaceScreen(
-        credits: credits,
-        onCreditsChanged: updateCredits,
-      )
-          : LoginScreen(
-        onLoginSuccess: loginSuccess,
+      home: const RootScreen(),
+    );
+  }
+}
+
+class RootScreen extends StatefulWidget {
+  const RootScreen({super.key});
+
+  @override
+  State<RootScreen> createState() => _RootScreenState();
+}
+
+class _RootScreenState extends State<RootScreen> {
+  bool loggedIn = true; // TODO: set back to false when implementing real login
+  String userId = 'student_joao';
+  int credits = 5;
+  int _tab = 0;
+
+  void loginSuccess() async {
+    final balance = await DatabaseService.getStudentCredits(userId);
+    setState(() {
+      loggedIn = true;
+      credits = balance;
+    });
+  }
+
+  void updateCredits(int newCredits) {
+    setState(() => credits = newCredits);
+  }
+
+  Future<void> refreshCredits() async {
+    final balance = await DatabaseService.getStudentCredits(userId);
+    setState(() => credits = balance);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!loggedIn) {
+      return LoginScreen(onLoginSuccess: loginSuccess);
+    }
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          MarketplaceScreen(
+            credits: credits,
+            onCreditsChanged: updateCredits,
+          ),
+          UploadScreen(
+            userId: userId,
+            onUploadSuccess: refreshCredits,
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _tab,
+        selectedItemColor: const Color(0xFFB22222),
+        onTap: (i) => setState(() => _tab = i),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.store_outlined),
+            activeIcon: Icon(Icons.store),
+            label: 'Marketplace',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.upload_file_outlined),
+            activeIcon: Icon(Icons.upload_file),
+            label: 'Partilhar',
+          ),
+        ],
       ),
     );
   }

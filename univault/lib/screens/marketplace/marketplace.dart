@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../models/material.dart';
+import '../../models/study_material.dart';
 import '../../services/database.dart';
 import 'material_detail.dart';
 
@@ -57,9 +57,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: Column(
+    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
+    return Container(
+      color: const Color(0xFFF5F5F5),
+      child: Column(
         children: [
           _buildHeader(),
           Expanded(
