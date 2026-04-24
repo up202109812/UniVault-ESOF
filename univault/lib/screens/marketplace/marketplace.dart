@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../models/study_material.dart';
 import '../../services/database.dart';
 import 'material_detail.dart';
+import '../../services/firestore.dart';
+import '../../widgets/credit_badge.dart';
+import '../../widgets/course_filter.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
@@ -23,6 +26,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   List<StudyMaterial> allMaterials = [];
   bool isLoading = true;
 
+  List<String> availableCourses = [];
+  String? selectedCourseFilter;
+
   @override
   void initState() {
     super.initState();
@@ -30,29 +36,25 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _loadMaterials() async {
-    try {
-      print("A carregar materiais...");
-      final materials = await DatabaseService.getAllMaterials();
-      print("Materiais carregados: ${materials.length}");
-      setState(() {
-        allMaterials = materials;
-        isLoading = false;
-      });
-    } catch (e, stack) {
-      print("ERRO ao carregar materiais: $e");
-      print(stack);
-      setState(() {
-        isLoading = false;
-      });
-    }
+    print("Chamando FirestoreService.getMaterials()...");
+    final materials = await FirestoreService.getMaterials();
+    print("Materiais recebidos: ${materials.length}");
+    setState(() {
+      allMaterials = materials;
+      availableCourses = materials.map((m) => m.courseId).toSet().toList(); //error here
+      isLoading = false;
+    });
   }
 
   List<StudyMaterial> get filteredMaterials {
-    if (searchQuery.isEmpty) return allMaterials;
-    final query = searchQuery.toLowerCase();
-    return allMaterials
-        .where((material) => material.title.toLowerCase().contains(query))
-        .toList();
+    var result = allMaterials;
+    if (searchQuery.isNotEmpty) {
+      result = result.where((m) => m.title.toLowerCase().contains(searchQuery.toLowerCase())).toList();
+    }
+    if (selectedCourseFilter != null && selectedCourseFilter!.isNotEmpty) {
+      result = result.where((m) => m.courseId == selectedCourseFilter).toList();
+    }
+    return result;
   }
 
   @override
@@ -69,6 +71,16 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               child: Column(
                 children: [
                   _buildSearchBar(),
+                  const SizedBox(height: 12),
+                  CourseFilter(
+                    courses: availableCourses,
+                    subjects: const [],
+                    onFilterChanged: (course, _) {
+                      setState(() {
+                        selectedCourseFilter = course;
+                      });
+                    },
+                  ),
                   const SizedBox(height: 16),
                   Expanded(
                     child: isLoading
@@ -113,38 +125,40 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Text(
-                    'U',
-                    style: TextStyle(
-                      color: Color(0xFFB22222),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+          Flexible(
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'U',
+                      style: TextStyle(
+                        color: Color(0xFFB22222),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              const Text(
-                'UniVault',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 10),
+                const Text(
+                  'UniVault',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const Icon(Icons.notifications_outlined, color: Colors.white, size: 28),
+          CreditBadge(credits: widget.credits),
         ],
       ),
     );
@@ -172,16 +186,6 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade300),
-          ),
-          child: const Icon(Icons.tune, color: Colors.grey),
         ),
       ],
     );
