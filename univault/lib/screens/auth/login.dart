@@ -17,17 +17,16 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordController = TextEditingController();
 
   void handleLogin() {
+    print('handleLogin called, email: ${emailController.text}, password: ${passwordController.text}');
     final email = emailController.text;
     final password = passwordController.text;
 
-    // Login sem o sigarra ainda
     if (email.isNotEmpty && password.isNotEmpty) {
+      print('calling onLoginSuccess');
       widget.onLoginSuccess();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Preenche email e password"),
-        ),
+        const SnackBar(content: Text("Preenche email e password")),
       );
     }
   }

@@ -49,17 +49,26 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  bool loggedIn = true;
+  bool loggedIn = false;
   String userId = FirebaseAuth.instance.currentUser?.uid ?? 'student_joao'; // ← use real UID
   int credits = 5;
   int _tab = 0;
 
   void loginSuccess() async {
-    final balance = await DatabaseService.getStudentCredits(userId);
-    setState(() {
-      loggedIn = true;
-      credits = balance;
-    });
+    try {
+      final balance = await DatabaseService.getStudentCredits(userId);
+      setState(() {
+        loggedIn = true;
+        credits = balance;
+      });
+    } catch (e) {
+      print('loginSuccess error: $e');
+      // still log in even if credits fail
+      setState(() {
+        loggedIn = true;
+        credits = 5;
+      });
+    }
   }
 
   void updateCredits(int newCredits) {
