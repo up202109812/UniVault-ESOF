@@ -4,6 +4,7 @@ import 'dart:io';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
 import '../../services/database.dart';
+import '../../services/firestore.dart';
 
 // ─── FEUP degree + course data ────────────────────────────────────────────────
 
@@ -199,15 +200,14 @@ class _UploadScreenState extends State<UploadScreen> {
         semester: _selectedSemester ?? _selectedCourse!.semester,
       );
 
-      // Save file to local app storage and get the path back
-      final file       = File(_pickedFile!.path!);
-      final savedPath  = await DatabaseService.saveUploadedFile(file, _pickedFile!.name);
+      // No Firebase Storage — use empty URL for now
+      const downloadUrl = '';
 
       final material = StudyMaterial(
         id:          'mat_${DateTime.now().millisecondsSinceEpoch}',
         title:       title,
         description: desc,
-        fileURL:     savedPath,
+        fileURL:     downloadUrl,
         type:        _selectedType,
         unlockCost:  5,
         likeCount:   0,
@@ -215,7 +215,14 @@ class _UploadScreenState extends State<UploadScreen> {
         courseId:    courseId,
       );
 
+      // Save to Firestore so ALL users see it
+      await FirestoreService.saveMaterial(material);
+
+      // Save locally too
       await DatabaseService.insertMaterial(material);
+
+      // Give the uploader 5 credits
+      await DatabaseService.addCredits(widget.userId, 5);
 
       if (mounted) {
         _snack('Resumo submetido com sucesso!', color: const Color(0xFF2E7D32));
@@ -231,7 +238,9 @@ class _UploadScreenState extends State<UploadScreen> {
         });
         widget.onUploadSuccess?.call();
       }
-    } catch (e) {
+    } catch (e, stack) {
+      print('UPLOAD ERROR: $e');
+      print('STACK: $stack');
       if (mounted) _snack('Erro: $e', color: Colors.red);
     } finally {
       if (mounted) setState(() => _isUploading = false);

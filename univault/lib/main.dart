@@ -5,12 +5,14 @@ import 'screens/auth/login.dart';
 import 'screens/marketplace/marketplace.dart';
 import 'screens/upload/upload.dart';
 import 'services/database.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await FirebaseAuth.instance.signInAnonymously(); // ← add this
   runApp(const UniVaultApp());
 }
 
@@ -47,8 +49,8 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  bool loggedIn = true; // TODO: set back to false when implementing real login
-  String userId = 'student_joao';
+  bool loggedIn = true;
+  String userId = FirebaseAuth.instance.currentUser?.uid ?? 'student_joao'; // ← use real UID
   int credits = 5;
   int _tab = 0;
 
