@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../models/material.dart';
+import '../../models/study_material.dart';
+import '../../services/database.dart';
 import 'material_detail.dart';
 import '../../services/firestore.dart';
 import '../../widgets/credit_badge.dart';
@@ -40,7 +41,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     print("Materiais recebidos: ${materials.length}");
     setState(() {
       allMaterials = materials;
-      availableCourses = materials.map((m) => m.courseId).toSet().toList();
+      availableCourses = materials.map((m) => m.courseId).toSet().toList(); //error here
       isLoading = false;
     });
   }
@@ -58,9 +59,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: Column(
+    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
+    return Container(
+      color: const Color(0xFFF5F5F5),
+      child: Column(
         children: [
           _buildHeader(),
           Expanded(

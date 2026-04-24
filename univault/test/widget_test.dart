@@ -5,7 +5,7 @@ import 'package:univault/main.dart'; // adjust to your package name
 void main() {
 
   testWidgets('App shows initial credits of 20', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('creditsText')), findsOneWidget);
@@ -13,7 +13,7 @@ void main() {
   });
 
   testWidgets('Search field and button exist', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('searchField')), findsOneWidget);
@@ -21,7 +21,7 @@ void main() {
   });
 
   testWidgets('Searching "arrays" shows the note result', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('searchField')), 'arrays');
@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('Searching unknown keyword shows no result', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('searchField')), 'calculus');
@@ -44,14 +44,14 @@ void main() {
   });
 
   testWidgets('History is empty initially', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('emptyHistory')), findsOneWidget);
   });
 
   testWidgets('Unlocking a note deducts credits', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const UniVaultApp());
     await tester.pumpAndSettle();
 
     // Search for the note

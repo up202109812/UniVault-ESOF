@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
-import '../../models/material.dart';
+import '../../models/study_material.dart';
+import '../../services/database.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MaterialDetailScreen extends StatefulWidget {
   final StudyMaterial material;
   final int credits;
   final VoidCallback onUnlock;
+  final bool alreadyUnlocked;
+  final String? currentUserId; // needed to record transaction
 
   const MaterialDetailScreen({
     super.key,
     required this.material,
     required this.credits,
     required this.onUnlock,
+    this.alreadyUnlocked = false,
+    this.currentUserId,
   });
 
   @override
@@ -19,7 +24,13 @@ class MaterialDetailScreen extends StatefulWidget {
 }
 
 class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
-  bool unlocked = false;
+  late bool unlocked;
+
+  @override
+  void initState() {
+    super.initState();
+    unlocked = widget.alreadyUnlocked;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +50,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                 Expanded(
                   child: Text(
                     widget.material.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -86,20 +93,14 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _infoRow(Icons.person_outline, 'Autor ID: ${widget.material.authorId}'),
+          _infoRow(Icons.person_outline, 'Autor: ${widget.material.authorId}'),
           const SizedBox(height: 8),
-          _infoRow(Icons.school_outlined, 'Curso ID: ${widget.material.courseId}'),
+          _infoRow(Icons.school_outlined, 'Disciplina: ${widget.material.courseId}'),
           const SizedBox(height: 8),
           _infoRow(Icons.monetization_on_outlined, '${widget.material.unlockCost} créditos'),
           const SizedBox(height: 8),
@@ -126,13 +127,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,13 +147,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,12 +157,15 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           ElevatedButton.icon(
             onPressed: () async {
               final url = widget.material.fileURL;
-              if (await canLaunchUrl(Uri.parse(url))) {
-                await launchUrl(Uri.parse(url));
+              final uri = Uri.parse(url);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Não foi possível abrir o ficheiro.')),
-                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Não foi possível abrir o ficheiro.')),
+                  );
+                }
               }
             },
             icon: const Icon(Icons.open_in_browser),
@@ -208,8 +200,17 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: () {
+            key: const Key('unlockButton'),
+            onPressed: () async {
               if (widget.credits >= widget.material.unlockCost) {
+                // Record in DB if we have a userId
+                if (widget.currentUserId != null) {
+                  await DatabaseService.recordUnlock(
+                    widget.currentUserId!,
+                    widget.material.id,
+                    widget.material.unlockCost,
+                  );
+                }
                 widget.onUnlock();
                 setState(() => unlocked = true);
               } else {
@@ -225,9 +226,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
               backgroundColor: const Color(0xFFB22222),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text('Desbloquear por ${widget.material.unlockCost} créditos'),
           ),
