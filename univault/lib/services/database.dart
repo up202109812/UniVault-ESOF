@@ -292,6 +292,31 @@ class DatabaseService {
     });
   }
 
+  static Future<void> deleteMaterial(String materialId) async {
+    if (kIsWeb) {
+      _MemDb.materials.remove(materialId);
+
+      _MemDb.transactions.removeWhere(
+            (key, value) => value['materialId'] == materialId,
+      );
+      return;
+    }
+
+    final db = await database;
+
+    await db.delete(
+      'transactions',
+      where: 'materialId = ?',
+      whereArgs: [materialId],
+    );
+
+    await db.delete(
+      'materials',
+      where: 'id = ?',
+      whereArgs: [materialId],
+    );
+  }
+
   // ─── Helpers ────────────────────────────────────────────────────────────────
 
   static StudyMaterial _matFromMap(Map<String, dynamic> map) => StudyMaterial(

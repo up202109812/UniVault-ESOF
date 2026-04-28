@@ -186,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           const Text('Ainda não partilhaste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 14)),
           const SizedBox(height: 4),
-          Text('Partilha materiais e ganha 5 créditos cada!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+          Text('Partilha materiais e ganha 1 crédito a cada partilha!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
         ],
       ),
     );
@@ -238,7 +238,7 @@ class _UploadTile extends StatelessWidget {
               children: [
                 const Icon(Icons.star, color: Colors.amber, size: 12),
                 const SizedBox(width: 2),
-                Text('+5', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text('+1', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
