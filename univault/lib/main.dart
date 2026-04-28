@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:univault/services/firestore.dart';
 import 'firebase_options.dart';
 import 'screens/auth/login.dart';
 import 'screens/marketplace/marketplace.dart';
 import 'screens/upload/upload.dart';
-import 'services/database.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 void main() async {
@@ -56,7 +56,7 @@ class _RootScreenState extends State<RootScreen> {
 
   void loginSuccess() async {
     try {
-      final balance = await DatabaseService.getStudentCredits(userId);
+      final balance = await FirestoreService.getStudentCredits(userId);
       setState(() {
         loggedIn = true;
         credits = balance;
@@ -76,7 +76,7 @@ class _RootScreenState extends State<RootScreen> {
   }
 
   Future<void> refreshCredits() async {
-    final balance = await DatabaseService.getStudentCredits(userId);
+    final balance = await FirestoreService.getStudentCredits(userId);
     setState(() => credits = balance);
   }
 

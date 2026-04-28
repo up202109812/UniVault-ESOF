@@ -3,7 +3,6 @@ import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
-import '../../services/database.dart';
 import '../../services/firestore.dart';
 
 // ─── FEUP degree + course data ────────────────────────────────────────────────
@@ -179,7 +178,7 @@ class _UploadScreenState extends State<UploadScreen> {
     }
   }
 
-  // ─── Submit ───────────────────────────────────────────────────────────────
+  // ─── Submit (Firestore only) ─────────────────────────────────────────────
 
   Future<void> _upload() async {
     final title = _titleCtrl.text.trim();
@@ -192,37 +191,38 @@ class _UploadScreenState extends State<UploadScreen> {
     setState(() => _isUploading = true);
 
     try {
-      final courseId = await DatabaseService.findOrCreateCourse(
-        _selectedCourse!.name,
-        code:     _selectedCourse!.code,
+      // 1. Ensure course exists in Firestore
+      final courseId = await FirestoreService.findOrCreateCourse(
+        name: _selectedCourse!.name,
+        code: _selectedCourse!.code,
         degreeId: _selectedDegree!.id,
-        year:     _selectedYear ?? _selectedCourse!.year,
+        year: _selectedYear ?? _selectedCourse!.year,
         semester: _selectedSemester ?? _selectedCourse!.semester,
       );
 
-      // No Firebase Storage — use empty URL for now
+      // 2. (Optional) Upload file to Firebase Storage and get download URL.
+      //    For now we keep empty string – later implement storage upload.
+      //    TODO: implement storage upload
       const downloadUrl = '';
 
+      // 3. Create study material
       final material = StudyMaterial(
-        id:          'mat_${DateTime.now().millisecondsSinceEpoch}',
-        title:       title,
+        id: 'mat_${DateTime.now().millisecondsSinceEpoch}',
+        title: title,
         description: desc,
-        fileURL:     downloadUrl,
-        type:        _selectedType,
-        unlockCost:  5,
-        likeCount:   0,
-        authorId:    widget.userId,
-        courseId:    courseId,
+        fileURL: downloadUrl,
+        type: _selectedType,
+        unlockCost: 5,
+        likeCount: 0,
+        authorId: widget.userId,
+        courseId: courseId,
       );
 
-      // Save to Firestore so ALL users see it
+      // 4. Save material to Firestore (global)
       await FirestoreService.saveMaterial(material);
 
-      // Save locally too
-      await DatabaseService.insertMaterial(material);
-
-      // Give the uploader 5 credits
-      await DatabaseService.addCredits(widget.userId, 5);
+      // 5. Give uploader 5 credits (Firestore)
+      await FirestoreService.addCredits(widget.userId, 5);
 
       if (mounted) {
         _snack('Resumo submetido com sucesso!', color: const Color(0xFF2E7D32));
@@ -257,9 +257,6 @@ class _UploadScreenState extends State<UploadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
-    // Removing the nested Scaffold fixes the "can't type in text fields" bug
-    // that happens when UploadScreen is inside an IndexedStack.
     return Container(
       color: const Color(0xFFF5F5F5),
       child: Column(
@@ -275,7 +272,7 @@ class _UploadScreenState extends State<UploadScreen> {
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
 
-                  // ── Title + Description ───────────────────────────────────
+                  // Title + Description
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -307,7 +304,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // ── Degree / Course ───────────────────────────────────────
+                  // Degree / Course
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -411,7 +408,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // ── File picker ───────────────────────────────────────────
+                  // File picker
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -486,7 +483,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // ── Type selector ─────────────────────────────────────────
+                  // Type selector
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -533,7 +530,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 24),
 
-                  // ── Submit ────────────────────────────────────────────────
+                  // Submit
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(

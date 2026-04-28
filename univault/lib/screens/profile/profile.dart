@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../services/database.dart';
+import 'package:univault/services/firestore.dart';
 import '../../models/study_material.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -33,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadMyUploads() async {
-    final materials = await DatabaseService.getMaterialsByAuthor(widget.userId);
+    final materials = await FirestoreService.getMaterialsByAuthor(widget.userId);
     setState(() {
       myUploads = materials;
       isLoading = false;

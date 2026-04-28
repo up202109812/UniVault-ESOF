@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../models/study_material.dart';
-import '../../services/database.dart';
 import 'material_detail.dart';
 import '../../services/firestore.dart';
 import '../../widgets/credit_badge.dart';
