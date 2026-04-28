@@ -201,7 +201,24 @@ The interview also revealed that recognition and ease of contribution are key fa
 
 
 
-### Sprint 1
+## Sprint 1
+
+### Scrumboard
+### Start
+<img width="1487" height="760" alt="Start" src="https://github.com/user-attachments/assets/b00d1702-73b6-419e-862b-99dce8590b02" />
+
+### End
+<img width="1484" height="761" alt="End" src="https://github.com/user-attachments/assets/959ae6c6-dd17-4958-b464-573fbf4b07fa" />
+
+### Review: end of sprint 
+In this sprint 1, we were able to implement some features which we consider fundamental for our app. The features were:
+- Filter
+- Search
+- Log in
+- Share content
+- Unlock content
+
+However, some of these features we didn't accomplish our final objective so they still need some adjustments. For example, we created a Firebase Firestore in order to keep the content shared in our own database. Although, we still need to make sure that the content the user unlocks stays unlocked and somehow stored and the log in has some type of autentication. 
 
 ### Sprint 2
 
