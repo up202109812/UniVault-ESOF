@@ -205,10 +205,10 @@ The interview also revealed that recognition and ease of contribution are key fa
 
 ### Scrumboard
 ### Start
-<img width="1487" height="760" alt="Start" src="https://github.com/user-attachments/assets/b00d1702-73b6-419e-862b-99dce8590b02" />
+<img width="1487" height="760" alt="Start1" src="https://github.com/user-attachments/assets/b00d1702-73b6-419e-862b-99dce8590b02" />
 
 ### End
-<img width="1484" height="761" alt="End" src="https://github.com/user-attachments/assets/959ae6c6-dd17-4958-b464-573fbf4b07fa" />
+<img width="1484" height="761" alt="End1" src="https://github.com/user-attachments/assets/959ae6c6-dd17-4958-b464-573fbf4b07fa" />
 
 ### Review: end of sprint 
 In this sprint 1, we were able to implement some features which we consider fundamental for our app. The features were:
@@ -220,10 +220,15 @@ In this sprint 1, we were able to implement some features which we consider fund
 
 However, some of these features we didn't accomplish our final objective so they still need some adjustments. For example, we created a Firebase Firestore in order to keep the content shared in our own database. Although, we still need to make sure that the content the user unlocks stays unlocked and somehow stored and the log in has some type of autentication. 
 
-### Sprint 2
+## Sprint 2
 
-### Sprint 3
+### Scrumboard
+### Start
+<img width="1488" height="755" alt="Start2" src="https://github.com/user-attachments/assets/98ea4159-f2e4-4dab-833e-ef0472188aac" />
 
-### Sprint 4
 
-### Final Release
+## Sprint 3
+
+## Sprint 4
+
+## Final Release
