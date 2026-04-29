@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:univault/services/firestore.dart';
 import '../../models/study_material.dart';
 import '../marketplace/material_detail.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
@@ -26,20 +26,36 @@ class ProfileScreen extends StatefulWidget {
 
 class ProfileScreenState extends State<ProfileScreen> {
   List<StudyMaterial> myUploads = [];
-  bool isLoading = true;
+  List<StudyMaterial> purchasedMaterials = [];
+  bool isLoadingUploads = true;
+  bool isLoadingPurchased = true;
 
   @override
   void initState() {
     super.initState();
     _loadMyUploads();
+    _loadPurchasedMaterials();
   }
 
   Future<void> _loadMyUploads() async {
     final materials = await FirestoreService.getMaterialsByAuthor(widget.userId);
     setState(() {
       myUploads = materials;
-      isLoading = false;
+      isLoadingUploads = false;
     });
+  }
+
+  Future<void> _loadPurchasedMaterials() async {
+    final materials = await FirestoreService.getUnlockedMaterials(widget.userId);
+    setState(() {
+      purchasedMaterials = materials;
+      isLoadingPurchased = false;
+    });
+  }
+
+  void refreshUploads() {
+    _loadMyUploads();
+    _loadPurchasedMaterials();
   }
 
   @override
@@ -59,12 +75,14 @@ class ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 20),
                   _buildUploadButton(),
                   const SizedBox(height: 24),
+
+                  // ─── Meus resumos (publicados) ─────────────────────────
                   const Text(
                     'Os meus resumos',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  isLoading
+                  isLoadingUploads
                       ? const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)))
                       : myUploads.isEmpty
                       ? _buildNoUploads()
@@ -74,7 +92,31 @@ class ProfileScreenState extends State<ProfileScreen> {
                     itemCount: myUploads.length,
                     itemBuilder: (context, index) => _UploadTile(
                       material: myUploads[index],
-                      credits: widget.credits, // passamos os créditos para o detalhe
+                      credits: widget.credits,
+                      userId: widget.userId,
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // ─── Resumos comprados ─────────────────────────────────
+                  const Text(
+                    'Resumos comprados',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  isLoadingPurchased
+                      ? const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)))
+                      : purchasedMaterials.isEmpty
+                      ? _buildNoPurchased()
+                      : ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: purchasedMaterials.length,
+                    itemBuilder: (context, index) => _PurchasedTile(
+                      material: purchasedMaterials[index],
+                      credits: widget.credits,
+                      userId: widget.userId,
                     ),
                   ),
                 ],
@@ -92,7 +134,6 @@ class ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.only(top: 48, left: 16, right: 16, bottom: 24),
       child: Row(
         children: [
-          // Avatar
           CircleAvatar(
             radius: 30,
             backgroundColor: Colors.white,
@@ -102,7 +143,6 @@ class ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(width: 14),
-          // Nome e email
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,12 +153,10 @@ class ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
-          // Botão de logout
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white, size: 28),
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              // Opcional: mensagem de confirmação
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Sessão terminada com sucesso.')),
@@ -212,16 +250,35 @@ class ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-  void refreshUploads() {
-    _loadMyUploads();
+
+  Widget _buildNoPurchased() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.lock_open_outlined, size: 48, color: Colors.grey.shade300),
+          const SizedBox(height: 12),
+          const Text('Ainda não compraste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 14)),
+          const SizedBox(height: 4),
+          Text('Desbloqueia materiais no Marketplace!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+        ],
+      ),
+    );
   }
 }
 
 class _UploadTile extends StatelessWidget {
   final StudyMaterial material;
-  final int credits; // necessário para passar ao ecrã de detalhe
+  final int credits;
+  final String userId;
 
-  const _UploadTile({required this.material, required this.credits});
+  const _UploadTile({required this.material, required this.credits, required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -233,9 +290,9 @@ class _UploadTile extends StatelessWidget {
             builder: (_) => MaterialDetailScreen(
               material: material,
               credits: credits,
-              onUnlock: () {}, // não usado porque já está desbloqueado
-              alreadyUnlocked: true, // importante para mostrar conteúdo sem pagar
-              currentUserId: null, // ou o userId se precisares mais tarde
+              onUnlock: () {},
+              alreadyUnlocked: true,
+              currentUserId: userId,
             ),
           ),
         );
@@ -281,6 +338,77 @@ class _UploadTile extends StatelessWidget {
                   const SizedBox(width: 2),
                   Text('+5', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PurchasedTile extends StatelessWidget {
+  final StudyMaterial material;
+  final int credits;
+  final String userId;
+
+  const _PurchasedTile({required this.material, required this.credits, required this.userId});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MaterialDetailScreen(
+              material: material,
+              credits: credits,
+              onUnlock: () {},
+              alreadyUnlocked: true,
+              currentUserId: userId,
+            ),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6)],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.lock_open, color: Colors.blue, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(material.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(material.courseId, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '${material.unlockCost} créditos',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
               ),
             ),
           ],

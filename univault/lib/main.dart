@@ -130,6 +130,7 @@ class _RootScreenState extends State<RootScreen> {
             key: _marketplaceKey,
             credits: credits,
             onCreditsChanged: _updateCredits,
+            userId: widget.userId,
           ),
           UploadScreen(
             userId: widget.userId,
