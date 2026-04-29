@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:univault/services/firestore.dart';
 import '../../models/study_material.dart';
 import '../marketplace/material_detail.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
@@ -91,6 +92,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.only(top: 48, left: 16, right: 16, bottom: 24),
       child: Row(
         children: [
+          // Avatar
           CircleAvatar(
             radius: 30,
             backgroundColor: Colors.white,
@@ -100,6 +102,7 @@ class ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(width: 14),
+          // Nome e email
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,6 +112,20 @@ class ProfileScreenState extends State<ProfileScreen> {
                 Text(widget.userEmail, style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13)),
               ],
             ),
+          ),
+          // Botão de logout
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.white, size: 28),
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+              // Opcional: mensagem de confirmação
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sessão terminada com sucesso.')),
+                );
+              }
+            },
+            tooltip: 'Terminar sessão',
           ),
         ],
       ),
