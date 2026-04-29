@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/study_material.dart';
-import '../../services/firestore.dart';  // ✅ Firestore, não DatabaseService
+import '../../services/firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MaterialDetailScreen extends StatefulWidget {
@@ -8,7 +9,7 @@ class MaterialDetailScreen extends StatefulWidget {
   final int credits;
   final VoidCallback onUnlock;
   final bool alreadyUnlocked;
-  final String? currentUserId; // needed to record transaction
+  final String? currentUserId;
 
   const MaterialDetailScreen({
     super.key,
@@ -26,15 +27,58 @@ class MaterialDetailScreen extends StatefulWidget {
 class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   late bool unlocked;
   bool _isUnlocking = false;
+  bool _isChecking = true;
 
   @override
   void initState() {
     super.initState();
-    unlocked = widget.alreadyUnlocked;
+    _checkIfAlreadyUnlocked();
+  }
+
+  Future<void> _checkIfAlreadyUnlocked() async {
+    // Se não tem userId, não pode desbloquear (mostra bloqueado)
+    if (widget.currentUserId == null) {
+      setState(() {
+        unlocked = false;
+        _isChecking = false;
+      });
+      return;
+    }
+
+    // Se for o autor do material, está automaticamente desbloqueado
+    if (widget.currentUserId == widget.material.authorId) {
+      setState(() {
+        unlocked = true;
+        _isChecking = false;
+      });
+      return;
+    }
+
+    // Caso contrário, verificar no Firestore se já existe transação de desbloqueio
+    try {
+      final query = await FirebaseFirestore.instance
+          .collection('transactions')
+          .where('studentId', isEqualTo: widget.currentUserId)
+          .where('materialId', isEqualTo: widget.material.id)
+          .where('type', isEqualTo: 2) // SPENT
+          .limit(1)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        setState(() => unlocked = true);
+      } else {
+        setState(() => unlocked = widget.alreadyUnlocked);
+      }
+    } catch (e) {
+      print('Erro ao verificar desbloqueio: $e');
+      setState(() => unlocked = widget.alreadyUnlocked);
+    } finally {
+      setState(() => _isChecking = false);
+    }
   }
 
   Future<void> _handleUnlock() async {
-    if (_isUnlocking) return;
+    if (_isUnlocking || widget.currentUserId == null) return;
     if (widget.credits < widget.material.unlockCost) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Créditos insuficientes!'), backgroundColor: Color(0xFFB22222)),
@@ -44,15 +88,18 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
     setState(() => _isUnlocking = true);
     try {
-      // Record unlock transaction and spend credits
+      // Registar transação e gastar créditos
       await FirestoreService.recordUnlock(
         studentId: widget.currentUserId!,
         materialId: widget.material.id,
         cost: widget.material.unlockCost,
       );
-      // Notify parent to update credits
+      // Notificar a tela anterior (Marketplace) para atualizar créditos
       widget.onUnlock();
       if (mounted) setState(() => unlocked = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Material desbloqueado com sucesso!'), backgroundColor: Colors.green),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -66,6 +113,12 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isChecking) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: Column(
