@@ -37,12 +37,19 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _loadMaterials() async {
-    print("Chamando FirestoreService.getMaterials()...");
-    final materials = await FirestoreService.getMaterials();
-    print("Materiais recebidos: ${materials.length}");
+    setState(() => isLoading = true);
+    final all = await FirestoreService.getMaterials();
+    final unlockedIds = await FirestoreService.getUnlockedMaterialIds(widget.userId);
+    final filtered = all.where((m) {
+      // Excluir materiais do próprio utilizador
+      if (m.authorId == widget.userId) return false;
+      // Excluir materiais já desbloqueados
+      if (unlockedIds.contains(m.id)) return false;
+      return true;
+    }).toList();
     setState(() {
-      allMaterials = materials;
-      availableCourses = materials.map((m) => m.courseId).toSet().toList();
+      allMaterials = filtered;
+      availableCourses = filtered.map((m) => m.courseId).toSet().toList();
       isLoading = false;
     });
   }
