@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:univault/services/firestore.dart';
 import '../../models/study_material.dart';
+import '../marketplace/material_detail.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
@@ -19,10 +20,10 @@ class ProfileScreen extends StatefulWidget {
   });
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  State<ProfileScreen> createState() => ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class ProfileScreenState extends State<ProfileScreen> {
   List<StudyMaterial> myUploads = [];
   bool isLoading = true;
 
@@ -70,7 +71,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: myUploads.length,
-                    itemBuilder: (context, index) => _UploadTile(material: myUploads[index]),
+                    itemBuilder: (context, index) => _UploadTile(
+                      material: myUploads[index],
+                      credits: widget.credits, // passamos os créditos para o detalhe
+                    ),
                   ),
                 ],
               ),
@@ -191,58 +195,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+  void refreshUploads() {
+    _loadMyUploads();
+  }
 }
 
 class _UploadTile extends StatelessWidget {
   final StudyMaterial material;
-  const _UploadTile({required this.material});
+  final int credits; // necessário para passar ao ecrã de detalhe
+
+  const _UploadTile({required this.material, required this.credits});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6)],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB22222).withOpacity(0.08),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.description_outlined, color: Color(0xFFB22222), size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(material.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                const SizedBox(height: 2),
-                Text(material.courseId, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
-              ],
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MaterialDetailScreen(
+              material: material,
+              credits: credits,
+              onUnlock: () {}, // não usado porque já está desbloqueado
+              alreadyUnlocked: true, // importante para mostrar conteúdo sem pagar
+              currentUserId: null, // ou o userId se precisares mais tarde
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.green.shade50,
-              borderRadius: BorderRadius.circular(8),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6)],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFB22222).withOpacity(0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.description_outlined, color: Color(0xFFB22222), size: 20),
             ),
-            child: Row(
-              children: [
-                const Icon(Icons.star, color: Colors.amber, size: 12),
-                const SizedBox(width: 2),
-                Text('+5', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
-              ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(material.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                  const SizedBox(height: 2),
+                  Text(material.courseId, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                ],
+              ),
             ),
-          ),
-        ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.green.shade50,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.star, color: Colors.amber, size: 12),
+                  const SizedBox(width: 2),
+                  Text('+5', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -16,10 +16,10 @@ class MarketplaceScreen extends StatefulWidget {
   });
 
   @override
-  State<MarketplaceScreen> createState() => _MarketplaceScreenState();
+  State<MarketplaceScreen> createState() => MarketplaceScreenState();
 }
 
-class _MarketplaceScreenState extends State<MarketplaceScreen> {
+class MarketplaceScreenState extends State<MarketplaceScreen> {
   final TextEditingController searchController = TextEditingController();
   String searchQuery = '';
   List<StudyMaterial> allMaterials = [];
@@ -188,6 +188,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         ),
       ],
     );
+  }
+  void refresh() {
+    _loadMaterials();
   }
 }
 
