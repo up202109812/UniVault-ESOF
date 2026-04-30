@@ -322,7 +322,7 @@ class _UploadTile extends StatelessWidget {
                 children: [
                   Text(material.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
-                  Text(material.courseId, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                  Text(material.courseName, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                 ],
               ),
             ),
@@ -396,7 +396,7 @@ class _PurchasedTile extends StatelessWidget {
                 children: [
                   Text(material.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                   const SizedBox(height: 2),
-                  Text(material.courseId, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+                  Text(material.courseName, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
                 ],
               ),
             ),

@@ -193,7 +193,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         children: [
           _infoRow(Icons.person_outline, 'Autor: ${widget.material.authorId}'),
           const SizedBox(height: 8),
-          _infoRow(Icons.school_outlined, 'Disciplina: ${widget.material.courseId}'),
+          _infoRow(Icons.school_outlined, 'Cadeira: ${widget.material.courseName}'),
           const SizedBox(height: 8),
           _infoRow(Icons.monetization_on_outlined, '${widget.material.unlockCost} créditos'),
           const SizedBox(height: 8),

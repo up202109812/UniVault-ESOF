@@ -213,12 +213,17 @@ class FirestoreService {
   }
 
   static Future<Set<String>> getUnlockedMaterialIds(String userId) async {
-    final transactions = await _firestore
-        .collection('transactions')
-        .where('studentId', isEqualTo: userId)
-        .where('type', isEqualTo: 2) // SPENT
-        .get();
-    return transactions.docs.map((doc) => doc['materialId'] as String).toSet();
+    try {
+      final transactions = await _firestore
+          .collection('transactions')
+          .where('studentId', isEqualTo: userId)
+          .where('type', isEqualTo: 2) // SPENT
+          .get();
+      return transactions.docs.map((doc) => doc['materialId'] as String).toSet();
+    } catch (e) {
+      print('Erro ao buscar unlockedMaterialIds: $e');
+      return <String>{};
+    }
   }
 
 }

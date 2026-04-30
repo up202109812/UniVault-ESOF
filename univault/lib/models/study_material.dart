@@ -10,6 +10,8 @@ class StudyMaterial {
   int likeCount;
   final String authorId;
   final String courseId;
+  final String courseName;
+  final String subjectName;
 
   StudyMaterial({
     required this.id,
@@ -21,6 +23,8 @@ class StudyMaterial {
     this.likeCount = 0,
     required this.authorId,
     required this.courseId,
+    required this.courseName,
+    required this.subjectName,
   });
 
   Map<String, dynamic> toMap() {
@@ -34,21 +38,24 @@ class StudyMaterial {
       'likeCount': likeCount,
       'authorId': authorId,
       'courseId': courseId,
+      'courseName': courseName,
+      'subjectName': subjectName,
     };
   }
 
-  // ← only change is here, adding null safety
   factory StudyMaterial.fromMap(Map<String, dynamic> map) {
     return StudyMaterial(
-      id:          map['id'] ?? '',
-      title:       map['title'] ?? '',
-      description: map['description'] ?? '',
-      fileURL:     map['fileURL'] ?? '',
-      type:        MaterialType.values[(map['type'] as int?) ?? 0],
-      unlockCost:  (map['unlockCost'] as int?) ?? 5,
-      likeCount:   (map['likeCount'] as int?) ?? 0,
-      authorId:    map['authorId'] ?? '',
-      courseId:    map['courseId'] ?? '',
+      id: map['id'],
+      title: map['title'],
+      description: map['description'],
+      fileURL: map['fileURL'],
+      type: MaterialType.values[map['type']],
+      unlockCost: map['unlockCost'],
+      likeCount: map['likeCount'],
+      authorId: map['authorId'],
+      courseId: map['courseId'],
+      courseName: map['courseName'] ?? '',
+      subjectName: map['subjectName'] ?? '',
     );
   }
 }

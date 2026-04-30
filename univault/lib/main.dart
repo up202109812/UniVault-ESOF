@@ -131,6 +131,7 @@ class _RootScreenState extends State<RootScreen> {
             credits: credits,
             onCreditsChanged: _updateCredits,
             userId: widget.userId,
+            onRefresh: _refreshAll,
           ),
           UploadScreen(
             userId: widget.userId,

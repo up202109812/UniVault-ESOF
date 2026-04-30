@@ -184,28 +184,23 @@ class _UploadScreenState extends State<UploadScreen> {
     final title = _titleCtrl.text.trim();
     final desc  = _descCtrl.text.trim();
 
+    // Validações
     if (title.isEmpty) { _snack('Adiciona um título.'); return; }
+    if (_selectedDegree == null) { _snack('Seleciona uma licenciatura.'); return; }
     if (_selectedCourse == null) { _snack('Seleciona uma disciplina.'); return; }
     if (_pickedFile == null) { _snack('Seleciona um ficheiro.'); return; }
 
     setState(() => _isUploading = true);
 
     try {
-      // 1. Ensure course exists in Firestore
-      final courseId = await FirestoreService.findOrCreateCourse(
-        name: _selectedCourse!.name,
-        code: _selectedCourse!.code,
-        degreeId: _selectedDegree!.id,
-        year: _selectedYear ?? _selectedCourse!.year,
-        semester: _selectedSemester ?? _selectedCourse!.semester,
-      );
+      // Dados do curso e disciplina
+      final courseId = _selectedDegree!.id;          // ex: 'leic'
+      final courseName = _selectedDegree!.name;      // ex: 'L.EIC — Eng. Informática'
+      final subjectName = _selectedCourse!.name;     // ex: 'Programação'
 
-      // 2. (Optional) Upload file to Firebase Storage and get download URL.
-      //    For now we keep empty string – later implement storage upload.
-      //    TODO: implement storage upload
+      // TODO: implementar upload para Firebase Storage e obter downloadUrl
       const downloadUrl = '';
 
-      // 3. Create study material
       final material = StudyMaterial(
         id: 'mat_${DateTime.now().millisecondsSinceEpoch}',
         title: title,
@@ -216,12 +211,14 @@ class _UploadScreenState extends State<UploadScreen> {
         likeCount: 0,
         authorId: widget.userId,
         courseId: courseId,
+        courseName: courseName,
+        subjectName: subjectName,
       );
 
-      // 4. Save material to Firestore (global)
+      // Guardar no Firestore
       await FirestoreService.saveMaterial(material);
 
-      // 5. Give uploader 5 credits (Firestore)
+      // Dar 5 créditos ao autor
       await FirestoreService.addCredits(widget.userId, 5);
 
       if (mounted) {
@@ -257,6 +254,7 @@ class _UploadScreenState extends State<UploadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
     return Container(
       color: const Color(0xFFF5F5F5),
       child: Column(
