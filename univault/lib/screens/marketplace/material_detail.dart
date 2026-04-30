@@ -349,7 +349,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           );
 
           if (confirm == true) {
-            await DatabaseService.deleteMaterial(widget.material.id);
+            await FirestoreService.deleteMaterial(widget.material.id);
 
             if (mounted) {
               Navigator.pop(context, true);
