@@ -26,19 +26,21 @@ class _CourseFilterState extends State<CourseFilter> {
       children: [
         Expanded(
           child: DropdownButtonFormField<String>(
+            isExpanded: true,
             decoration: InputDecoration(
               hintText: 'Curso',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             ),
             value: selectedCourse,
             items: [
-              const DropdownMenuItem(value: null, child: Text('Todos os cursos')),
+              const DropdownMenuItem(
+                value: null,
+                child: Text('Todos os cursos', overflow: TextOverflow.ellipsis),
+              ),
               ...widget.courses.map((course) => DropdownMenuItem(
                 value: course,
-                child: Text(course),
+                child: Text(course, overflow: TextOverflow.ellipsis),
               )),
             ],
             onChanged: (newValue) {
@@ -50,28 +52,28 @@ class _CourseFilterState extends State<CourseFilter> {
             },
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
           child: DropdownButtonFormField<String>(
+            isExpanded: true,
             decoration: InputDecoration(
-              hintText: 'Cadeira',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              hintText: 'Disciplina',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             ),
             value: selectedSubject,
             items: [
-              const DropdownMenuItem(value: null, child: Text('Todas as Cadeiras')),
+              const DropdownMenuItem(
+                value: null,
+                child: Text('Todas as disciplinas', overflow: TextOverflow.ellipsis),
+              ),
               ...widget.subjects.map((subject) => DropdownMenuItem(
                 value: subject,
-                child: Text(subject),
+                child: Text(subject, overflow: TextOverflow.ellipsis),
               )),
             ],
             onChanged: (newValue) {
-              setState(() {
-                selectedSubject = newValue;
-              });
+              setState(() => selectedSubject = newValue);
               widget.onFilterChanged(selectedCourse, selectedSubject);
             },
           ),

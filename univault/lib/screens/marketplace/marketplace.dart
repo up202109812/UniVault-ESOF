@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../models/study_material.dart';
-import '../../services/database.dart';
 import 'material_detail.dart';
 import '../../services/firestore.dart';
 import '../../widgets/credit_badge.dart';
@@ -9,18 +8,20 @@ import '../../widgets/course_filter.dart';
 class MarketplaceScreen extends StatefulWidget {
   final int credits;
   final Function(int) onCreditsChanged;
+  final String userId;
 
   const MarketplaceScreen({
     super.key,
     required this.credits,
     required this.onCreditsChanged,
+    required this.userId,
   });
 
   @override
-  State<MarketplaceScreen> createState() => _MarketplaceScreenState();
+  State<MarketplaceScreen> createState() => MarketplaceScreenState();
 }
 
-class _MarketplaceScreenState extends State<MarketplaceScreen> {
+class MarketplaceScreenState extends State<MarketplaceScreen> {
   final TextEditingController searchController = TextEditingController();
   String searchQuery = '';
   List<StudyMaterial> allMaterials = [];
@@ -36,12 +37,19 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _loadMaterials() async {
-    print("Chamando FirestoreService.getMaterials()...");
-    final materials = await FirestoreService.getMaterials();
-    print("Materiais recebidos: ${materials.length}");
+    setState(() => isLoading = true);
+    final all = await FirestoreService.getMaterials();
+    final unlockedIds = await FirestoreService.getUnlockedMaterialIds(widget.userId);
+    final filtered = all.where((m) {
+      // Excluir materiais do próprio utilizador
+      if (m.authorId == widget.userId) return false;
+      // Excluir materiais já desbloqueados
+      if (unlockedIds.contains(m.id)) return false;
+      return true;
+    }).toList();
     setState(() {
-      allMaterials = materials;
-      availableCourses = materials.map((m) => m.courseId).toSet().toList(); //error here
+      allMaterials = filtered;
+      availableCourses = filtered.map((m) => m.courseId).toSet().toList();
       isLoading = false;
     });
   }
@@ -59,7 +67,6 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
     return Container(
       color: const Color(0xFFF5F5F5),
       child: Column(
@@ -84,7 +91,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   const SizedBox(height: 16),
                   Expanded(
                     child: isLoading
-                        ? const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)))
+                        ? const Center(
+                      child: CircularProgressIndicator(color: Color(0xFFB22222)),
+                    )
                         : filteredMaterials.isEmpty
                         ? const Center(
                       child: Text(
@@ -101,10 +110,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                           material: material,
                           credits: widget.credits,
                           onUnlock: () {
-                            widget.onCreditsChanged(
-                              widget.credits - material.unlockCost,
-                            );
+                            widget.onCreditsChanged(widget.credits - material.unlockCost);
                           },
+                          userId: widget.userId,
                         );
                       },
                     ),
@@ -190,17 +198,23 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
       ],
     );
   }
+
+  void refresh() {
+    _loadMaterials();
+  }
 }
 
 class _MaterialCard extends StatelessWidget {
   final StudyMaterial material;
   final int credits;
   final VoidCallback onUnlock;
+  final String userId;
 
   const _MaterialCard({
     required this.material,
     required this.credits,
     required this.onUnlock,
+    required this.userId,
   });
 
   @override
@@ -214,6 +228,8 @@ class _MaterialCard extends StatelessWidget {
               material: material,
               credits: credits,
               onUnlock: onUnlock,
+              alreadyUnlocked: material.authorId == userId,
+              currentUserId: userId,
             ),
           ),
         );

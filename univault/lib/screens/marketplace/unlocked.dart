@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/study_material.dart';
-import '../../services/database.dart';
+import '../../services/firestore.dart';   // ← usar Firestore, não DatabaseService
 import '../marketplace/material_detail.dart';
 
 class UnlockedScreen extends StatefulWidget {
@@ -28,7 +28,7 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
   }
 
   Future<void> _load() async {
-    final materials = await DatabaseService.getUnlockedMaterials(widget.userId);
+    final materials = await FirestoreService.getUnlockedMaterials(widget.userId);
     setState(() {
       unlockedMaterials = materials;
       isLoading = false;
@@ -84,15 +84,9 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Os meus materiais',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
+                  const Text('Os meus materiais', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  Text(
-                    'Resumos que desbloqueaste',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-                  ),
+                  Text('Resumos que desbloqueaste', style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
                   const SizedBox(height: 16),
                   Expanded(
                     child: isLoading
@@ -101,12 +95,10 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
                         ? _buildEmpty()
                         : ListView.builder(
                       itemCount: unlockedMaterials.length,
-                      itemBuilder: (context, index) {
-                        return _UnlockedCard(
-                          material: unlockedMaterials[index],
-                          credits: widget.credits,
-                        );
-                      },
+                      itemBuilder: (context, index) => _UnlockedCard(
+                        material: unlockedMaterials[index],
+                        credits: widget.credits,
+                      ),
                     ),
                   ),
                 ],
@@ -125,17 +117,9 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
         children: [
           Icon(Icons.lock_open_outlined, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 16),
-          const Text(
-            'Ainda não desbloqueaste nenhum resumo',
-            style: TextStyle(color: Colors.grey, fontSize: 15),
-            textAlign: TextAlign.center,
-          ),
+          const Text('Ainda não desbloqueaste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 15)),
           const SizedBox(height: 8),
-          Text(
-            'Vai ao Pesquisar e encontra materiais da tua disciplina',
-            style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-            textAlign: TextAlign.center,
-          ),
+          Text('Vai ao Marketplace e encontra materiais da tua disciplina', style: TextStyle(color: Colors.grey.shade400, fontSize: 13)),
         ],
       ),
     );
@@ -166,7 +150,7 @@ class _UnlockedCard extends StatelessWidget {
           builder: (_) => MaterialDetailScreen(
             material: material,
             credits: credits,
-            onUnlock: () {}, // already unlocked
+            onUnlock: () {}, // já desbloqueado
             alreadyUnlocked: true,
           ),
         ),

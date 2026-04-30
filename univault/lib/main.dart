@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 import 'screens/auth/login.dart';
 import 'screens/marketplace/marketplace.dart';
 import 'screens/upload/upload.dart';
-import 'services/database.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'screens/profile/profile.dart';
+import 'services/firestore.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await FirebaseAuth.instance.signInAnonymously(); // ← add this
   runApp(const UniVaultApp());
 }
 
@@ -36,67 +36,113 @@ class UniVaultApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const RootScreen(),
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.active) {
+          final user = snapshot.data;
+          if (user == null || user.isAnonymous) {
+            // Se não há utilizador ou é anónimo, mostrar LoginScreen
+            return const LoginScreen();
+          } else {
+            return RootScreen(userId: user.uid);
+          }
+        }
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      },
     );
   }
 }
 
 class RootScreen extends StatefulWidget {
-  const RootScreen({super.key});
+  final String userId;
+  const RootScreen({super.key, required this.userId});
 
   @override
   State<RootScreen> createState() => _RootScreenState();
 }
 
 class _RootScreenState extends State<RootScreen> {
-  bool loggedIn = false;
-  String userId = FirebaseAuth.instance.currentUser?.uid ?? 'student_joao'; // ← use real UID
-  int credits = 5;
-  int _tab = 0;
+  // Chaves globais para aceder aos estados das telas
+  final GlobalKey<MarketplaceScreenState> _marketplaceKey = GlobalKey();
+  final GlobalKey<ProfileScreenState> _profileKey = GlobalKey();
 
-  void loginSuccess() async {
+  int _tab = 0;
+  int credits = 0;
+  String userName = 'Utilizador';
+  String userEmail = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      setState(() {
+        userName = user.displayName ?? user.email?.split('@').first ?? 'Utilizador';
+        userEmail = user.email ?? '';
+      });
+    }
+    await _refreshCredits();
+  }
+
+  Future<void> _refreshCredits() async {
     try {
-      final balance = await DatabaseService.getStudentCredits(userId);
-      setState(() {
-        loggedIn = true;
-        credits = balance;
-      });
+      final balance = await FirestoreService.getStudentCredits(widget.userId);
+      setState(() => credits = balance);
     } catch (e) {
-      print('loginSuccess error: $e');
-      // still log in even if credits fail
-      setState(() {
-        loggedIn = true;
-        credits = 5;
-      });
+      print('Erro ao carregar créditos: $e');
+      setState(() => credits = 5);
     }
   }
 
-  void updateCredits(int newCredits) {
+  void _updateCredits(int newCredits) {
     setState(() => credits = newCredits);
   }
 
-  Future<void> refreshCredits() async {
-    final balance = await DatabaseService.getStudentCredits(userId);
-    setState(() => credits = balance);
+  // Método que actualiza tudo após upload
+  void _refreshAll() {
+    _marketplaceKey.currentState?.refresh();
+    _profileKey.currentState?.refreshUploads();
+    _refreshCredits();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!loggedIn) {
-      return LoginScreen(onLoginSuccess: loginSuccess);
-    }
-
     return Scaffold(
       body: IndexedStack(
         index: _tab,
         children: [
           MarketplaceScreen(
+            key: _marketplaceKey,
             credits: credits,
-            onCreditsChanged: updateCredits,
+            onCreditsChanged: _updateCredits,
+            userId: widget.userId,
           ),
           UploadScreen(
-            userId: userId,
-            onUploadSuccess: refreshCredits,
+            userId: widget.userId,
+            onUploadSuccess: _refreshAll,   // agora actualiza tudo
+          ),
+          ProfileScreen(
+            key: _profileKey,
+            userId: widget.userId,
+            userName: userName,
+            userEmail: userEmail,
+            credits: credits,
+            onUpload: () => setState(() => _tab = 1),
           ),
         ],
       ),
@@ -114,6 +160,11 @@ class _RootScreenState extends State<RootScreen> {
             icon: Icon(Icons.upload_file_outlined),
             activeIcon: Icon(Icons.upload_file),
             label: 'Partilhar',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Perfil',
           ),
         ],
       ),

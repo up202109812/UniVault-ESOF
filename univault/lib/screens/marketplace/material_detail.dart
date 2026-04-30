@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/study_material.dart';
-import '../../services/database.dart';
+import '../../services/firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MaterialDetailScreen extends StatefulWidget {
@@ -8,7 +9,7 @@ class MaterialDetailScreen extends StatefulWidget {
   final int credits;
   final VoidCallback onUnlock;
   final bool alreadyUnlocked;
-  final String? currentUserId; // needed to record transaction
+  final String? currentUserId;
 
   const MaterialDetailScreen({
     super.key,
@@ -25,53 +26,111 @@ class MaterialDetailScreen extends StatefulWidget {
 
 class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   late bool unlocked;
+  bool _isUnlocking = false;
+  bool _isChecking = true;
 
   @override
   void initState() {
     super.initState();
-    unlocked = widget.alreadyUnlocked;
+    _checkIfAlreadyUnlocked();
+  }
+
+  Future<void> _checkIfAlreadyUnlocked() async {
+    // Se não tem userId, não pode desbloquear (mostra bloqueado)
+    if (widget.currentUserId == null) {
+      setState(() {
+        unlocked = false;
+        _isChecking = false;
+      });
+      return;
+    }
+
+    // Se for o autor do material, está automaticamente desbloqueado
+    if (widget.currentUserId == widget.material.authorId) {
+      setState(() {
+        unlocked = true;
+        _isChecking = false;
+      });
+      return;
+    }
+
+    // Caso contrário, verificar no Firestore se já existe transação de desbloqueio
+    try {
+      final query = await FirebaseFirestore.instance
+          .collection('transactions')
+          .where('studentId', isEqualTo: widget.currentUserId)
+          .where('materialId', isEqualTo: widget.material.id)
+          .where('type', isEqualTo: 2) // SPENT
+          .limit(1)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        setState(() => unlocked = true);
+      } else {
+        setState(() => unlocked = widget.alreadyUnlocked);
+      }
+    } catch (e) {
+      print('Erro ao verificar desbloqueio: $e');
+      setState(() => unlocked = widget.alreadyUnlocked);
+    } finally {
+      setState(() => _isChecking = false);
+    }
+  }
+
+  Future<void> _handleUnlock() async {
+    if (_isUnlocking || widget.currentUserId == null) return;
+    if (widget.credits < widget.material.unlockCost) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Créditos insuficientes!'), backgroundColor: Color(0xFFB22222)),
+      );
+      return;
+    }
+
+    setState(() => _isUnlocking = true);
+    try {
+      // Registar transação e gastar créditos
+      await FirestoreService.recordUnlock(
+        studentId: widget.currentUserId!,
+        materialId: widget.material.id,
+        cost: widget.material.unlockCost,
+      );
+      // Notificar a tela anterior (Marketplace) para atualizar créditos
+      widget.onUnlock();
+      if (mounted) setState(() => unlocked = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Material desbloqueado com sucesso!'), backgroundColor: Colors.green),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao desbloquear: $e'), backgroundColor: Colors.red),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUnlocking = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isChecking) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
       body: Column(
         children: [
-          Container(
-            color: const Color(0xFFB22222),
-            padding: const EdgeInsets.only(top: 48, left: 8, right: 16, bottom: 16),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                Expanded(
-                  child: Text(
-                    widget.material.title,
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildHeader(),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 180,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Center(child: Icon(Icons.description, size: 50, color: Colors.grey)),
-                  ),
+                  _buildPlaceholderImage(),
                   const SizedBox(height: 16),
                   _infoCard(),
                   const SizedBox(height: 16),
@@ -87,6 +146,40 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      color: const Color(0xFFB22222),
+      padding: const EdgeInsets.only(top: 48, left: 8, right: 16, bottom: 16),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: Text(
+              widget.material.title,
+              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlaceholderImage() {
+    return Container(
+      height: 180,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Center(child: Icon(Icons.description, size: 50, color: Colors.grey)),
     );
   }
 
@@ -204,34 +297,16 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           width: double.infinity,
           child: ElevatedButton(
             key: const Key('unlockButton'),
-            onPressed: () async {
-              if (widget.credits >= widget.material.unlockCost) {
-                // Record in DB if we have a userId
-                if (widget.currentUserId != null) {
-                  await DatabaseService.recordUnlock(
-                    widget.currentUserId!,
-                    widget.material.id,
-                    widget.material.unlockCost,
-                  );
-                }
-                widget.onUnlock();
-                setState(() => unlocked = true);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Créditos insuficientes!'),
-                    backgroundColor: Color(0xFFB22222),
-                  ),
-                );
-              }
-            },
+            onPressed: (widget.currentUserId == null || unlocked || _isUnlocking) ? null : _handleUnlock,
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFB22222),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text('Desbloquear por ${widget.material.unlockCost} créditos'),
+            child: _isUnlocking
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                : Text('Desbloquear por ${widget.material.unlockCost} créditos'),
           ),
         ),
       ],
