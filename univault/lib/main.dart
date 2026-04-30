@@ -75,7 +75,7 @@ class RootScreen extends StatefulWidget {
 class _RootScreenState extends State<RootScreen> {
   // Chaves globais para aceder aos estados das telas
   final GlobalKey<MarketplaceScreenState> _marketplaceKey = GlobalKey();
-  final GlobalKey<ProfileScreenState> _profileKey = GlobalKey();
+  int _profileKeyValue = 0;
 
   int _tab = 0;
   int credits = 0;
@@ -114,10 +114,13 @@ class _RootScreenState extends State<RootScreen> {
   }
 
   // Método que actualiza tudo após upload
-  void _refreshAll() {
+  void _refreshAll() async {
+    print('🔄 _refreshAll chamado');
     _marketplaceKey.currentState?.refresh();
-    _profileKey.currentState?.refreshUploads();
-    _refreshCredits();
+    setState(() {
+      _profileKeyValue++;  // ← muda a chave, forçando recriação do ProfileScreen
+    });
+    await _refreshCredits();
   }
 
   @override
@@ -138,7 +141,7 @@ class _RootScreenState extends State<RootScreen> {
             onUploadSuccess: _refreshAll,   // agora actualiza tudo
           ),
           ProfileScreen(
-            key: _profileKey,
+            key: ValueKey(_profileKeyValue),
             userId: widget.userId,
             userName: userName,
             userEmail: userEmail,

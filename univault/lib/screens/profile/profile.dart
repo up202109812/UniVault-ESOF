@@ -25,39 +25,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class ProfileScreenState extends State<ProfileScreen> {
-  List<StudyMaterial> myUploads = [];
-  List<StudyMaterial> purchasedMaterials = [];
-  bool isLoadingUploads = true;
-  bool isLoadingPurchased = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMyUploads();
-    _loadPurchasedMaterials();
-  }
-
-  Future<void> _loadMyUploads() async {
-    final materials = await FirestoreService.getMaterialsByAuthor(widget.userId);
-    setState(() {
-      myUploads = materials;
-      isLoadingUploads = false;
-    });
-  }
-
-  Future<void> _loadPurchasedMaterials() async {
-    final materials = await FirestoreService.getUnlockedMaterials(widget.userId);
-    setState(() {
-      purchasedMaterials = materials;
-      isLoadingPurchased = false;
-    });
-  }
-
-  void refreshUploads() {
-    _loadMyUploads();
-    _loadPurchasedMaterials();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,48 +43,70 @@ class ProfileScreenState extends State<ProfileScreen> {
                   _buildUploadButton(),
                   const SizedBox(height: 24),
 
-                  // ─── Meus resumos (publicados) ─────────────────────────
+                  // ─── Meus resumos (Stream) ─────────────────────────
                   const Text(
                     'Os meus resumos',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  isLoadingUploads
-                      ? const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)))
-                      : myUploads.isEmpty
-                      ? _buildNoUploads()
-                      : ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: myUploads.length,
-                    itemBuilder: (context, index) => _UploadTile(
-                      material: myUploads[index],
-                      credits: widget.credits,
-                      userId: widget.userId,
-                    ),
+                  StreamBuilder<List<StudyMaterial>>(
+                    stream: FirestoreService.streamMaterialsByAuthor(widget.userId),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)));
+                      }
+                      if (snapshot.hasError) {
+                        return Center(child: Text('Erro: ${snapshot.error}'));
+                      }
+                      final materials = snapshot.data ?? [];
+                      if (materials.isEmpty) {
+                        return _buildNoUploads();
+                      }
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: materials.length,
+                        itemBuilder: (context, index) => _UploadTile(
+                          material: materials[index],
+                          credits: widget.credits,
+                          userId: widget.userId,
+                        ),
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 24),
 
-                  // ─── Resumos comprados ─────────────────────────────────
+                  // ─── Resumos comprados (Stream) ─────────────────────
                   const Text(
                     'Resumos comprados',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
-                  isLoadingPurchased
-                      ? const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)))
-                      : purchasedMaterials.isEmpty
-                      ? _buildNoPurchased()
-                      : ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: purchasedMaterials.length,
-                    itemBuilder: (context, index) => _PurchasedTile(
-                      material: purchasedMaterials[index],
-                      credits: widget.credits,
-                      userId: widget.userId,
-                    ),
+                  StreamBuilder<List<StudyMaterial>>(
+                    stream: FirestoreService.streamUnlockedMaterials(widget.userId),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator(color: Color(0xFFB22222)));
+                      }
+                      if (snapshot.hasError) {
+                        return Center(child: Text('Erro: ${snapshot.error}'));
+                      }
+                      final materials = snapshot.data ?? [];
+                      if (materials.isEmpty) {
+                        return _buildNoPurchased();
+                      }
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: materials.length,
+                        itemBuilder: (context, index) => _PurchasedTile(
+                          material: materials[index],
+                          credits: widget.credits,
+                          userId: widget.userId,
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -128,6 +117,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // ─── Métodos auxiliares (exatamente iguais aos teus) ─────────────────
   Widget _buildHeader() {
     return Container(
       color: const Color(0xFFB22222),
@@ -203,8 +193,8 @@ class ProfileScreenState extends State<ProfileScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('${myUploads.length}', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-              const Text('resumos partilhados', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text('${widget.credits}', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+              const Text('créditos', style: TextStyle(color: Colors.white70, fontSize: 12)),
             ],
           ),
         ],
@@ -267,13 +257,13 @@ class ProfileScreenState extends State<ProfileScreen> {
           const Text('Ainda não compraste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 14)),
           const SizedBox(height: 4),
           Text('Desbloqueia materiais no Marketplace!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
-
         ],
       ),
     );
   }
 }
 
+// ─── Tiles (exatamente iguais aos teus) ─────────────────────────────────
 class _UploadTile extends StatelessWidget {
   final StudyMaterial material;
   final int credits;

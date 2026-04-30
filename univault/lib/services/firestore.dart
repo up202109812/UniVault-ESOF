@@ -229,4 +229,32 @@ class FirestoreService {
   static Future<void> deleteMaterial(String id) async {
     await _firestore.collection('materials').doc(id).delete();
   }
+
+  static Stream<List<StudyMaterial>> streamMaterialsByAuthor(String userId) {
+    return _firestore
+        .collection('materials')
+        .where('authorId', isEqualTo: userId)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+        .map((doc) => StudyMaterial.fromMap(doc.data()))
+        .toList());
+  }
+
+  static Stream<List<StudyMaterial>> streamUnlockedMaterials(String userId) {
+    return _firestore
+        .collection('transactions')
+        .where('studentId', isEqualTo: userId)
+        .where('type', isEqualTo: 2)
+        .snapshots()
+        .asyncMap((transactions) async {
+      final materialIds = transactions.docs.map((doc) => doc['materialId'] as String).toList();
+      if (materialIds.isEmpty) return <StudyMaterial>[];
+      final snapshot = await _firestore
+          .collection('materials')
+          .where(FieldPath.documentId, whereIn: materialIds)
+          .get();
+      return snapshot.docs.map((doc) => StudyMaterial.fromMap(doc.data())).toList();
+    });
+  }
+
 }

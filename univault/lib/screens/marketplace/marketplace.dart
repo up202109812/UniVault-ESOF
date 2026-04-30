@@ -29,11 +29,9 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
   List<StudyMaterial> allMaterials = [];
   bool isLoading = true;
 
-  // Filtros
-  String? selectedDegreeId;      // ex: 'leic'
-  String? selectedSubjectName;   // ex: 'Programação'
-
-  List<String> availableSubjects = []; // disciplinas disponíveis (após filtro de curso)
+  String? selectedDegreeId;
+  String? selectedSubjectName;
+  List<String> availableSubjects = [];
 
   @override
   void initState() {
@@ -52,12 +50,11 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
     }).toList();
     setState(() {
       allMaterials = filtered;
-      _updateAvailableSubjects(); // recalcular disciplinas disponíveis
+      _updateAvailableSubjects();
       isLoading = false;
     });
   }
 
-  // Atualiza a lista de disciplinas com base no curso selecionado
   void _updateAvailableSubjects() {
     final filteredByDegree = selectedDegreeId == null
         ? allMaterials
@@ -69,7 +66,6 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
         .toList();
     setState(() {
       availableSubjects = subjects;
-      // Se a disciplina selecionada já não estiver disponível, limpa o filtro
       if (selectedSubjectName != null && !availableSubjects.contains(selectedSubjectName)) {
         selectedSubjectName = null;
       }
@@ -78,15 +74,12 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
 
   List<StudyMaterial> get filteredMaterials {
     var result = allMaterials;
-    // Filtro por texto
     if (searchQuery.isNotEmpty) {
       result = result.where((m) => m.title.toLowerCase().contains(searchQuery.toLowerCase())).toList();
     }
-    // Filtro por curso (grau)
     if (selectedDegreeId != null) {
       result = result.where((m) => m.courseId == selectedDegreeId).toList();
     }
-    // Filtro por disciplina
     if (selectedSubjectName != null) {
       result = result.where((m) => m.subjectName == selectedSubjectName).toList();
     }
@@ -132,6 +125,7 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
                             widget.onRefresh?.call();
                           },
                           userId: widget.userId,
+                          onRefresh: widget.onRefresh,
                         );
                       },
                     ),
@@ -145,17 +139,12 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
     );
   }
 
-  // Linha com dois filtros (Curso e Disciplina)
   Widget _buildFilterRow() {
     return Row(
       children: [
-        Expanded(
-          child: _buildDegreeDropdown(),
-        ),
+        Expanded(child: _buildDegreeDropdown()),
         const SizedBox(width: 12),
-        Expanded(
-          child: _buildSubjectDropdown(),
-        ),
+        Expanded(child: _buildSubjectDropdown()),
       ],
     );
   }
@@ -183,7 +172,7 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
           onChanged: (newValue) {
             setState(() {
               selectedDegreeId = newValue;
-              selectedSubjectName = null; // reset disciplina quando muda curso
+              selectedSubjectName = null;
               _updateAvailableSubjects();
             });
           },
@@ -212,9 +201,7 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
               child: Text(subject),
             )),
           ],
-          onChanged: (newValue) {
-            setState(() => selectedSubjectName = newValue);
-          },
+          onChanged: (newValue) => setState(() => selectedSubjectName = newValue),
         ),
       ),
     );
@@ -233,30 +220,13 @@ class MarketplaceScreenState extends State<MarketplaceScreen> {
                 Container(
                   width: 36,
                   height: 36,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                   child: const Center(
-                    child: Text(
-                      'U',
-                      style: TextStyle(
-                        color: Color(0xFFB22222),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
+                    child: Text('U', style: TextStyle(color: Color(0xFFB22222), fontWeight: FontWeight.bold, fontSize: 18)),
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
-                  'UniVault',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                const Text('UniVault', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -329,6 +299,7 @@ class _MaterialCard extends StatelessWidget {
               },
               alreadyUnlocked: material.authorId == userId,
               currentUserId: userId,
+              onDelete: onRefresh, // <<-- ADICIONADO: passa o callback de refresh para o delete
             ),
           ),
         );
@@ -345,10 +316,7 @@ class _MaterialCard extends StatelessWidget {
           children: [
             Container(
               height: 120,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-              ),
+              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.vertical(top: Radius.circular(16))),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -370,10 +338,7 @@ class _MaterialCard extends StatelessWidget {
                   ),
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1A1A2E),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0xFF1A1A2E), borderRadius: BorderRadius.circular(10)),
                     child: const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
                   ),
                 ],
