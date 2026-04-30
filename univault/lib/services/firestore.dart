@@ -226,4 +226,7 @@ class FirestoreService {
     }
   }
 
+  static Future<void> deleteMaterial(String id) async {
+    await _firestore.collection('materials').doc(id).delete();
+  }
 }

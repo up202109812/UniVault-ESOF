@@ -137,6 +137,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                   _descriptionCard(),
                   const SizedBox(height: 16),
                   if (unlocked) _fileButton() else _unlockButton(),
+                  const SizedBox(height: 16),
+                  if (widget.currentUserId == widget.material.authorId)
+                    _deleteButton(),
                 ],
               ),
             ),
@@ -307,6 +310,59 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _deleteButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        icon: const Icon(Icons.delete),
+        label: const Text("Eliminar conteúdo"),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: () async {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text("Eliminar conteúdo"),
+              content: const Text(
+                "Tens a certeza que queres apagar este resumo?",
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text("Cancelar"),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text("Eliminar"),
+                ),
+              ],
+            ),
+          );
+
+          if (confirm == true) {
+            await FirestoreService.deleteMaterial(widget.material.id);
+
+            if (mounted) {
+              Navigator.pop(context, true);
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Conteúdo eliminado"),
+                ),
+              );
+            }
+          }
+        },
+      ),
     );
   }
 }
