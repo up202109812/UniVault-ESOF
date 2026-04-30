@@ -221,4 +221,7 @@ class FirestoreService {
     return transactions.docs.map((doc) => doc['materialId'] as String).toSet();
   }
 
+  static Future<void> deleteMaterial(String id) async {
+    await _firestore.collection('materials').doc(id).delete();
+  }
 }

@@ -245,7 +245,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           const Text('Ainda não partilhaste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 14)),
           const SizedBox(height: 4),
-          Text('Partilha materiais e ganha 5 créditos cada!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+          Text('Partilha materiais e ganha 1 crédito a cada partilha!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
         ],
       ),
     );
@@ -267,6 +267,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           const Text('Ainda não compraste nenhum resumo', style: TextStyle(color: Colors.grey, fontSize: 14)),
           const SizedBox(height: 4),
           Text('Desbloqueia materiais no Marketplace!', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+
         ],
       ),
     );
