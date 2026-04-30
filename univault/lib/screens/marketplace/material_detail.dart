@@ -10,6 +10,7 @@ class MaterialDetailScreen extends StatefulWidget {
   final VoidCallback onUnlock;
   final bool alreadyUnlocked;
   final String? currentUserId;
+  final VoidCallback? onDelete;
 
   const MaterialDetailScreen({
     super.key,
@@ -18,6 +19,7 @@ class MaterialDetailScreen extends StatefulWidget {
     required this.onUnlock,
     this.alreadyUnlocked = false,
     this.currentUserId,
+    this.onDelete,
   });
 
   @override
@@ -36,7 +38,6 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   }
 
   Future<void> _checkIfAlreadyUnlocked() async {
-    // Se não tem userId, não pode desbloquear (mostra bloqueado)
     if (widget.currentUserId == null) {
       setState(() {
         unlocked = false;
@@ -45,7 +46,6 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       return;
     }
 
-    // Se for o autor do material, está automaticamente desbloqueado
     if (widget.currentUserId == widget.material.authorId) {
       setState(() {
         unlocked = true;
@@ -54,13 +54,12 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       return;
     }
 
-    // Caso contrário, verificar no Firestore se já existe transação de desbloqueio
     try {
       final query = await FirebaseFirestore.instance
           .collection('transactions')
           .where('studentId', isEqualTo: widget.currentUserId)
           .where('materialId', isEqualTo: widget.material.id)
-          .where('type', isEqualTo: 2) // SPENT
+          .where('type', isEqualTo: 2)
           .limit(1)
           .get();
 
@@ -88,13 +87,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
     setState(() => _isUnlocking = true);
     try {
-      // Registar transação e gastar créditos
       await FirestoreService.recordUnlock(
         studentId: widget.currentUserId!,
         materialId: widget.material.id,
         cost: widget.material.unlockCost,
       );
-      // Notificar a tela anterior (Marketplace) para atualizar créditos
       widget.onUnlock();
       if (mounted) setState(() => unlocked = true);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -185,6 +182,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
   Widget _infoCard() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -196,7 +194,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         children: [
           _infoRow(Icons.person_outline, 'Autor: ${widget.material.authorId}'),
           const SizedBox(height: 8),
-          _infoRow(Icons.school_outlined, 'Disciplina: ${widget.material.courseId}'),
+          _infoRow(Icons.school_outlined, 'Cadeira: ${widget.material.courseName}'),
           const SizedBox(height: 8),
           _infoRow(Icons.monetization_on_outlined, '${widget.material.unlockCost} créditos'),
           const SizedBox(height: 8),
@@ -211,7 +209,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       children: [
         Icon(icon, size: 18, color: Colors.grey),
         const SizedBox(width: 6),
-        Text(text, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.grey, fontSize: 14),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
   }
@@ -230,7 +234,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         children: [
           const Text('Descrição', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text(widget.material.description, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+          Text(
+            widget.material.description,
+            style: const TextStyle(color: Colors.grey, fontSize: 14),
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -332,9 +340,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
             context: context,
             builder: (_) => AlertDialog(
               title: const Text("Eliminar conteúdo"),
-              content: const Text(
-                "Tens a certeza que queres apagar este resumo?",
-              ),
+              content: const Text("Tens a certeza que queres apagar este resumo?"),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
@@ -350,14 +356,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
           if (confirm == true) {
             await FirestoreService.deleteMaterial(widget.material.id);
-
+            widget.onDelete?.call();
             if (mounted) {
               Navigator.pop(context, true);
-
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Conteúdo eliminado"),
-                ),
+                const SnackBar(content: Text("Conteúdo eliminado")),
               );
             }
           }
