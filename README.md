@@ -210,7 +210,7 @@ The interview also revealed that recognition and ease of contribution are key fa
 ### End
 <img width="1484" height="761" alt="End1" src="https://github.com/user-attachments/assets/959ae6c6-dd17-4958-b464-573fbf4b07fa" />
 
-### Review: end of sprint 
+### Review: end of sprint 1
 In this sprint 1, we were able to implement some features which we consider fundamental for our app. The features were:
 - Filter
 - Search
@@ -224,8 +224,24 @@ However, some of these features we didn't accomplish our final objective so they
 
 ### Scrumboard
 ### Start
-<img width="1488" height="755" alt="Start2" src="https://github.com/user-attachments/assets/98ea4159-f2e4-4dab-833e-ef0472188aac" />
+<img width="1497" height="853" alt="Captura de ecrã 2026-05-07 182216" src="https://github.com/user-attachments/assets/da545095-f605-4a49-80cc-7b9ad6c9f6d6" />
 
+### End
+<img width="1122" height="861" alt="Captura de ecrã 2026-05-07 182246" src="https://github.com/user-attachments/assets/975e8666-71c9-4c53-8bbc-1b5ae9ccb85c" />
+
+### Review: end of sprint 2
+In this sprint 2, we were able to implement some features which we consider fundamental for our app. The features were:
+- Profile
+- Like content
+- Delete content
+- Register
+- Log Out
+
+  We also upgraded some unfinished features:
+
+  - Unlock content
+  - Log In
+  - Fiter
 
 ## Sprint 3
 
