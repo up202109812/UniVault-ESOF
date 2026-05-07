@@ -242,7 +242,9 @@ We also upgraded some unfinished features:
 - Log In
 - Fiter
 
-To conclude, in this sprint we managed to implement the features that were previously planned and also implement some new ones. This release version is not at 100%, but the app already runs as the final one, with some details to improve in the future (as the final authentication and the earning system after selling).
+To conclude, in this sprint we managed to implement the features that were previously planned and also implement some new ones. This release version is not at 100%, but the app already runs as the final one, with some details to improve in the future (as the final authentication and the earning system after selling). 
+
+We may also add new user stories of some features that we want to implement but we did not realised in the past.
 
 ## Sprint 3
 
