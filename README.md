@@ -237,11 +237,12 @@ In this sprint 2, we were able to implement some features which we consider fund
 - Register
 - Log Out
 
-  We also upgraded some unfinished features:
+We also upgraded some unfinished features:
+- Unlock content
+- Log In
+- Fiter
 
-  - Unlock content
-  - Log In
-  - Fiter
+To conclude, in this sprint we managed to implement the features that were previously planned and also implement some new ones. This release version is not at 100%, but the app already runs as the final one, with some details to improve in the future (as the final authentication and the earning system after selling).
 
 ## Sprint 3
 
