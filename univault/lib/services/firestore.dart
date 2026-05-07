@@ -4,10 +4,6 @@ import '../models/study_material.dart';
 class FirestoreService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // ──────────────────────────────────────────────────────────────
-  //  MATERIALS
-  // ──────────────────────────────────────────────────────────────
-
   /// Fetch all materials from Firestore (visible to all users).
   static Future<List<StudyMaterial>> getMaterials() async {
     try {
@@ -42,10 +38,6 @@ class FirestoreService {
       return [];
     }
   }
-
-  // ──────────────────────────────────────────────────────────────
-  //  COURSES
-  // ──────────────────────────────────────────────────────────────
 
   /// Finds an existing course by its code, or creates a new one.
   /// Returns the course document ID.
@@ -85,10 +77,6 @@ class FirestoreService {
       rethrow;
     }
   }
-
-  // ──────────────────────────────────────────────────────────────
-  //  STUDENTS / CREDITS / TRANSACTIONS
-  // ──────────────────────────────────────────────────────────────
 
   /// Get the current credit balance of a student.
   static Future<int> getStudentCredits(String userId) async {

@@ -5,8 +5,6 @@ import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
 import '../../services/firestore.dart';
 
-// ─── FEUP degree + course data ────────────────────────────────────────────────
-
 class _Degree {
   final String id;
   final String name;
@@ -78,8 +76,6 @@ const _courses = [
   _Course('lee_sist',   'Sistemas de Controlo',                     'SC',    'lee', 2, 2),
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-
 class UploadScreen extends StatefulWidget {
   final String userId;
   final VoidCallback? onUploadSuccess;
@@ -104,7 +100,6 @@ class _UploadScreenState extends State<UploadScreen> {
   _Course?  _selectedCourse;
   mt.MaterialType _selectedType = mt.MaterialType.pdf;
 
-  // File picking
   PlatformFile? _pickedFile;
 
   bool _isUploading = false;
@@ -115,8 +110,6 @@ class _UploadScreenState extends State<UploadScreen> {
     _descCtrl.dispose();
     super.dispose();
   }
-
-  // ─── Filtering helpers ────────────────────────────────────────────────────
 
   List<_Course> get _filteredCourses {
     if (_selectedDegree == null) return [];
@@ -159,7 +152,6 @@ class _UploadScreenState extends State<UploadScreen> {
     });
   }
 
-  // ─── File picking ─────────────────────────────────────────────────────────
 
   Future<void> _pickFile() async {
     final result = await FilePicker.platform.pickFiles(
@@ -169,7 +161,6 @@ class _UploadScreenState extends State<UploadScreen> {
     if (result != null && result.files.isNotEmpty) {
       setState(() {
         _pickedFile = result.files.first;
-        // Auto-select type from extension
         final ext = _pickedFile!.extension?.toLowerCase();
         if (ext == 'pdf')  _selectedType = mt.MaterialType.pdf;
         if (ext == 'docx') _selectedType = mt.MaterialType.docx;
@@ -178,13 +169,10 @@ class _UploadScreenState extends State<UploadScreen> {
     }
   }
 
-  // ─── Submit (Firestore only) ─────────────────────────────────────────────
-
   Future<void> _upload() async {
     final title = _titleCtrl.text.trim();
     final desc  = _descCtrl.text.trim();
 
-    // Validações
     if (title.isEmpty) { _snack('Adiciona um título.'); return; }
     if (_selectedDegree == null) { _snack('Seleciona uma licenciatura.'); return; }
     if (_selectedCourse == null) { _snack('Seleciona uma disciplina.'); return; }
@@ -193,10 +181,9 @@ class _UploadScreenState extends State<UploadScreen> {
     setState(() => _isUploading = true);
 
     try {
-      // Dados do curso e disciplina
-      final courseId = _selectedDegree!.id;          // ex: 'leic'
-      final courseName = _selectedDegree!.name;      // ex: 'L.EIC — Eng. Informática'
-      final subjectName = _selectedCourse!.name;     // ex: 'Programação'
+      final courseId = _selectedDegree!.id;
+      final courseName = _selectedDegree!.name;
+      final subjectName = _selectedCourse!.name;
 
       // TODO: implementar upload para Firebase Storage e obter downloadUrl
       const downloadUrl = '';
@@ -215,10 +202,9 @@ class _UploadScreenState extends State<UploadScreen> {
         subjectName: subjectName,
       );
 
-      // Guardar no Firestore
       await FirestoreService.saveMaterial(material);
 
-      // Dar 5 créditos ao autor
+      // Dar 5 créditos ao autor pelo upload
       await FirestoreService.addCredits(widget.userId, 5);
 
       if (mounted) {
@@ -250,11 +236,8 @@ class _UploadScreenState extends State<UploadScreen> {
     );
   }
 
-  // ─── Build ────────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
-    // ✅ No Scaffold here — RootScreen's Scaffold is the host.
     return Container(
       color: const Color(0xFFF5F5F5),
       child: Column(
@@ -270,7 +253,6 @@ class _UploadScreenState extends State<UploadScreen> {
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
 
-                  // Title + Description
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -302,7 +284,6 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Degree / Course
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -406,7 +387,6 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // File picker
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -481,7 +461,6 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Type selector
                   _card(Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -528,7 +507,6 @@ class _UploadScreenState extends State<UploadScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Submit
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -563,8 +541,6 @@ class _UploadScreenState extends State<UploadScreen> {
       ),
     );
   }
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
     return Container(

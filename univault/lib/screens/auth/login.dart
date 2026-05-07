@@ -17,7 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isRegistering = false;
   bool _isLinking = false;
 
-  // Verifica se existe utilizador anónimo atual
   User? get _currentUser => FirebaseAuth.instance.currentUser;
   bool get _hasAnonymous => _currentUser != null && _currentUser!.isAnonymous;
 
@@ -83,7 +82,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // Converte a conta anónima atual numa conta email/password
   Future<void> _handleLinkAccount() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
@@ -104,14 +102,9 @@ class _LoginScreenState extends State<LoginScreen> {
         _showSnack('Não há conta anónima para converter');
         return;
       }
-      // Cria credencial de email/password
       final credential = EmailAuthProvider.credential(email: email, password: password);
-      // Vincula ao utilizador anónimo
       await user.linkWithCredential(credential);
-      // Agora o mesmo utilizador tem email/password
       _showSnack('Conta convertida com sucesso! Podes fazer login com estas credenciais.');
-      // (Opcional) Faz logout e obriga a fazer login com as novas credenciais?
-      // Melhor manter logado, mas a partir de agora já é uma conta permanente.
       widget.onLoginSuccess?.call();
     } on FirebaseAuthException catch (e) {
       String msg = 'Erro ao converter';
@@ -200,7 +193,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         : const Text("Registar nova conta"),
                   ),
                 ),
-                // Botão de conversão (só aparece se existir uma conta anónima)
                 if (_hasAnonymous) ...[
                   const SizedBox(height: 16),
                   SizedBox(

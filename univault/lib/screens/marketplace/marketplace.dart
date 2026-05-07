@@ -299,7 +299,7 @@ class _MaterialCard extends StatelessWidget {
               },
               alreadyUnlocked: material.authorId == userId,
               currentUserId: userId,
-              onDelete: onRefresh, // <<-- ADICIONADO: passa o callback de refresh para o delete
+              onDelete: onRefresh,
             ),
           ),
         );

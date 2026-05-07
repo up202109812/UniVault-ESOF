@@ -43,7 +43,6 @@ class ProfileScreenState extends State<ProfileScreen> {
                   _buildUploadButton(),
                   const SizedBox(height: 24),
 
-                  // ─── Meus resumos (Stream) ─────────────────────────
                   const Text(
                     'Os meus resumos',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
@@ -77,7 +76,6 @@ class ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 24),
 
-                  // ─── Resumos comprados (Stream) ─────────────────────
                   const Text(
                     'Resumos comprados',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
@@ -117,7 +115,6 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─── Métodos auxiliares (exatamente iguais aos teus) ─────────────────
   Widget _buildHeader() {
     return Container(
       color: const Color(0xFFB22222),
@@ -263,7 +260,6 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-// ─── Tiles (exatamente iguais aos teus) ─────────────────────────────────
 class _UploadTile extends StatelessWidget {
   final StudyMaterial material;
   final int credits;

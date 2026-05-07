@@ -52,7 +52,6 @@ class AuthWrapper extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.active) {
           final user = snapshot.data;
           if (user == null || user.isAnonymous) {
-            // Se não há utilizador ou é anónimo, mostrar LoginScreen
             return const LoginScreen();
           } else {
             return RootScreen(userId: user.uid);
@@ -73,7 +72,6 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  // Chaves globais para aceder aos estados das telas
   final GlobalKey<MarketplaceScreenState> _marketplaceKey = GlobalKey();
   int _profileKeyValue = 0;
 
@@ -113,12 +111,11 @@ class _RootScreenState extends State<RootScreen> {
     setState(() => credits = newCredits);
   }
 
-  // Método que actualiza tudo após upload
   void _refreshAll() async {
     print('🔄 _refreshAll chamado');
     _marketplaceKey.currentState?.refresh();
     setState(() {
-      _profileKeyValue++;  // ← muda a chave, forçando recriação do ProfileScreen
+      _profileKeyValue++;
     });
     await _refreshCredits();
   }
@@ -138,7 +135,7 @@ class _RootScreenState extends State<RootScreen> {
           ),
           UploadScreen(
             userId: widget.userId,
-            onUploadSuccess: _refreshAll,   // agora actualiza tudo
+            onUploadSuccess: _refreshAll,
           ),
           ProfileScreen(
             key: ValueKey(_profileKeyValue),

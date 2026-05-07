@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/study_material.dart';
-import '../../services/firestore.dart';   // ← usar Firestore, não DatabaseService
+import '../../services/firestore.dart';
 import '../marketplace/material_detail.dart';
 
 class UnlockedScreen extends StatefulWidget {
