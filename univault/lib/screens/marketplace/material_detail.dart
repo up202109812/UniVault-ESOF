@@ -28,12 +28,17 @@ class MaterialDetailScreen extends StatefulWidget {
 
 class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   late bool unlocked;
+  late int likeCount;
+  late bool isLiked;
   bool _isUnlocking = false;
   bool _isChecking = true;
+  bool _isLiking = false;
 
   @override
   void initState() {
     super.initState();
+    likeCount = widget.material.likeCount;
+    isLiked = widget.material.likedBy.contains(widget.currentUserId);
     _checkIfAlreadyUnlocked();
   }
 
@@ -198,7 +203,49 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           const SizedBox(height: 8),
           _infoRow(Icons.monetization_on_outlined, '${widget.material.unlockCost} créditos'),
           const SizedBox(height: 8),
-          _infoRow(Icons.favorite_border, '${widget.material.likeCount} gostos'),
+          Row(
+            children: [
+              IconButton(
+                icon: Icon(
+                  isLiked ? Icons.favorite : Icons.favorite_border,
+                  color: isLiked ? Colors.red : Colors.grey,
+                ),
+                onPressed: (_isLiking || !unlocked || widget.currentUserId == null)
+                    ? null
+                    : () async {
+                  setState(() => _isLiking = true);
+
+                  try {
+                    await FirestoreService.toggleLikeMaterial(
+                      materialId: widget.material.id,
+                      userId: widget.currentUserId!,
+                      isLiked: isLiked,
+                    );
+
+                    setState(() {
+                      if (isLiked) {
+                        likeCount--;
+                        isLiked = false;
+                      } else {
+                        likeCount++;
+                        isLiked = true;
+                      }
+                    });
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Erro ao atualizar like: $e')),
+                    );
+                  } finally {
+                    setState(() => _isLiking = false);
+                  }
+                },
+              ),
+              Text(
+                '$likeCount gostos',
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+            ],
+          ),
         ],
       ),
     );

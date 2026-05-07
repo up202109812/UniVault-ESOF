@@ -257,4 +257,23 @@ class FirestoreService {
     });
   }
 
+  static Future<void> toggleLikeMaterial({
+    required String materialId,
+    required String userId,
+    required bool isLiked,
+  }) async {
+    try {
+      final materialRef = _firestore.collection('materials').doc(materialId);
+
+      await materialRef.update({
+        'likeCount': FieldValue.increment(isLiked ? -1 : 1),
+        'likedBy': isLiked
+            ? FieldValue.arrayRemove([userId])
+            : FieldValue.arrayUnion([userId]),
+      });
+    } catch (e) {
+      print('Erro ao atualizar like: $e');
+      rethrow;
+    }
+  }
 }

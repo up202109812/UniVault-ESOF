@@ -8,6 +8,7 @@ class StudyMaterial {
   final MaterialType type;
   int unlockCost;
   int likeCount;
+  List<String> likedBy;
   final String authorId;
   final String courseId;
   final String courseName;
@@ -21,6 +22,7 @@ class StudyMaterial {
     required this.type,
     this.unlockCost = 5,
     this.likeCount = 0,
+    this.likedBy = const [],
     required this.authorId,
     required this.courseId,
     required this.courseName,
@@ -36,6 +38,7 @@ class StudyMaterial {
       'type': type.index,
       'unlockCost': unlockCost,
       'likeCount': likeCount,
+      'likedBy': likedBy,
       'authorId': authorId,
       'courseId': courseId,
       'courseName': courseName,
@@ -51,7 +54,8 @@ class StudyMaterial {
       fileURL: map['fileURL'],
       type: MaterialType.values[map['type']],
       unlockCost: map['unlockCost'],
-      likeCount: map['likeCount'],
+      likeCount: map['likeCount'] ?? 0,
+      likedBy: List<String>.from(map['likedBy'] ?? []),
       authorId: map['authorId'],
       courseId: map['courseId'],
       courseName: map['courseName'] ?? '',
