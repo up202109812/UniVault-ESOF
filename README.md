@@ -231,16 +231,16 @@ However, some of these features we didn't accomplish our final objective so they
 
 ### Review: end of sprint 2
 In this sprint 2, we were able to implement some features which we consider fundamental for our app. The features were:
-- Profile
-- Like content
-- Delete content
-- Register
-- Log Out
-
+- Profile : Personal section where the user can view both the content they have shared and the content they have purchased.
+- Like content : Allows users to mark content they are interested in.
+- Delete content : Implemented in the user profile that allows users to remove content they no longer wish to share.
+- Register : Allows new users to create an account in the application.
+- Log Out : Allows users to end their session in the application.
+  
 We also upgraded some unfinished features:
-- Unlock content
-- Log In
-- Fiter
+- Unlock content : Allows users to unlock and access restricted materials using credits.
+- Log In : Allows registered users to access their account in the application.
+- Fiter : Allows users to filter and search content according to specific criteria.
 
 To conclude, in this sprint we managed to implement the features that were previously planned and also implement some new ones. This release version is not at 100%, but the app already runs as the final one, with some details to improve in the future (as the final authentication and the earning system after selling). 
 
@@ -248,7 +248,7 @@ We may also add new user stories of some features that we want to implement but 
 
 ### Use of Artificial Intelligence
 
-During the development of this project, Artificial Intelligence tools were used as complementary support to the team’s work. AI tools (mainly ChatGPT and Claude) were used primarily to assist with development, debugging, and project organization, without replacing the analysis, implementation, and validation carried out by the team members.
+During the development of this project, Artificial Intelligence tools were used as complementary support to the team’s work. AI tools (mainly ChatGPT and Claude) were used as development support tools for debugging, project organization, without replacing the analysis, implementation, and validation carried out by the team members.
 
 AI tools were used to support several aspects of the development process, including:
 
@@ -258,8 +258,6 @@ AI tools were used to support several aspects of the development process, includ
 - identification and correction of small bugs, compilation errors, and merge conflicts;
 - clarification of questions related to Flutter, Firebase, Git, and branch management;
 - improvements in code readability, consistency, and maintainability.
-
-All code generated or suggested by AI tools was reviewed, adapted, and validated by the team before being integrated into the project.
 
 ## Sprint 3
 
