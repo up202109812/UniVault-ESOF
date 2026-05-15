@@ -264,3 +264,25 @@ AI tools were used to support several aspects of the development process, includ
 ## Sprint 4
 
 ## Final Release
+
+### Setup
+ 
+### Requirements
+ 
+| Tool | Version |
+|---|---|
+| Flutter SDK | ≥ 3.38.0 |
+| Dart SDK | ≥ 3.11.0 | bundled with Flutter |
+| Android Studio | any recent |
+| Git | any recent |
+ 
+Android Studio is needed for the Android SDK and to run an emulator. During installation, make sure **Android SDK**, **Android SDK Command-line Tools**, and **Android Virtual Device** are checked.
+ 
+### Run locally
+ 
+```bash
+flutter pub get
+flutter run
+```
+ 
+Before running, start an Android emulator from Android Studio (AVD Manager) or connect a physical device with USB debugging enabled. If `flutter doctor` reports missing Android licences, run `flutter doctor --android-licenses` first.
