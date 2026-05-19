@@ -57,7 +57,7 @@ class _CourseFilterState extends State<CourseFilter> {
           child: DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: InputDecoration(
-              hintText: 'Disciplina',
+              hintText: 'Cadeira',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             ),
@@ -65,7 +65,7 @@ class _CourseFilterState extends State<CourseFilter> {
             items: [
               const DropdownMenuItem(
                 value: null,
-                child: Text('Todas as disciplinas', overflow: TextOverflow.ellipsis),
+                child: Text('Todas as Cadeiras', overflow: TextOverflow.ellipsis),
               ),
               ...widget.subjects.map((subject) => DropdownMenuItem(
                 value: subject,

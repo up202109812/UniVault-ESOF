@@ -204,7 +204,7 @@ class _UploadScreenState extends State<UploadScreen> {
         unlockCost: 5,
         likeCount: 0,
         authorId: widget.userId,
-        authorName: authorName,        // ← NOVO: guarda o nome do autor
+        authorName: authorName,
         courseId: courseId,
         courseName: courseName,
         subjectName: subjectName,
