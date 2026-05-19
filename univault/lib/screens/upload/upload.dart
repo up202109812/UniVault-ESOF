@@ -38,7 +38,7 @@ const _degrees = [
 const _courses = [
 
   // L.EIC — Year 1 - Semester 1
-  _Course('leic_fp',   'Fundamentos da Programação',                 'PROG',  'leic', 1, 1),
+  _Course('leic_fp',   'Fundamentos da Programação',                 'FP',  'leic', 1, 1),
   _Course('leic_md',   'Matemática Discreta',                        'MD',    'leic', 1, 1),
   _Course('leic_am1',  'Análise Matemática I',                       'AM1',   'leic', 1, 1),
   _Course('leic_alga', 'Álgebra Linear e Geometria Analítica',       'ALGA',  'leic', 1, 1),
