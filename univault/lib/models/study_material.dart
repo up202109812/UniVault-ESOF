@@ -21,7 +21,7 @@ class StudyMaterial {
     required this.description,
     required this.fileURL,
     required this.type,
-    this.unlockCost = 5,
+    this.unlockCost = 1,
     this.likeCount = 0,
     required this.authorId,
     required this.authorName,
