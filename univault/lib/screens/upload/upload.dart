@@ -36,31 +36,50 @@ const _degrees = [
 ];
 
 const _courses = [
-  // L.EIC — Year 1
-  _Course('leic_prog',  'Programação',                              'PROG',  'leic', 1, 1),
-  _Course('leic_fis1',  'Física I',                                 'FIS1',  'leic', 1, 1),
-  _Course('leic_am1',   'Análise Matemática I',                     'AM1',   'leic', 1, 1),
-  _Course('leic_alg',   'Álgebra Linear',                           'ALG',   'leic', 1, 1),
-  _Course('leic_fcom',  'Fundamentos de Comunicações',              'FC',    'leic', 1, 2),
-  _Course('leic_lcom',  'Lógica Computacional',                     'LCOM',  'leic', 1, 2),
-  _Course('leic_am2',   'Análise Matemática II',                    'AM2',   'leic', 1, 2),
-  _Course('leic_md',    'Matemática Discreta',                      'MD',    'leic', 1, 2),
-  // L.EIC — Year 2
-  _Course('leic_aed',   'Algoritmos e Estruturas de Dados',         'AED',   'leic', 2, 1),
-  _Course('leic_ldts',  'Lab. Design de Tecnologia e Serviços',     'LDTS',  'leic', 2, 1),
-  _Course('leic_fsi',   'Fundamentos de Segurança Informática',     'FSI',   'leic', 2, 1),
-  _Course('leic_pfl',   'Programação Funcional e em Lógica',        'PFL',   'leic', 2, 1),
-  _Course('leic_lbaw',  'Lab. Bases de Dados e Aplicações Web',     'LBAW',  'leic', 2, 2),
-  _Course('leic_bd',    'Bases de Dados',                           'BD',    'leic', 2, 2),
-  _Course('leic_comp',  'Compiladores',                             'COM',   'leic', 2, 2),
-  _Course('leic_es',    'Engenharia de Software',                   'ES',    'leic', 2, 2),
-  _Course('leic_so',    'Sistemas Operativos',                      'SO',    'leic', 2, 2),
-  // L.EIC — Year 3
-  _Course('leic_rcom',  'Redes de Computadores',                    'RCOM',  'leic', 3, 1),
-  _Course('leic_cgra',  'Computação Gráfica',                       'CGRA',  'leic', 3, 1),
-  _Course('leic_ia',    'Inteligência Artificial',                  'IA',    'leic', 3, 1),
-  _Course('leic_sdis',  'Sistemas Distribuídos',                    'SDIS',  'leic', 3, 2),
-  _Course('leic_lpoo',  'Ling. e Paradigmas Orientadas a Objetos',  'LPOO',  'leic', 3, 2),
+
+  // L.EIC — Year 1 - Semester 1
+  _Course('leic_fp',   'Fundamentos da Programação',                 'PROG',  'leic', 1, 1),
+  _Course('leic_md',   'Matemática Discreta',                        'MD',    'leic', 1, 1),
+  _Course('leic_am1',  'Análise Matemática I',                       'AM1',   'leic', 1, 1),
+  _Course('leic_alga', 'Álgebra Linear e Geometria Analítica',       'ALGA',  'leic', 1, 1),
+  _Course('leic_fsc',  'Fundamentos de Sistemas Computacionais',     'FSC',   'leic', 1, 1),
+
+// L.EIC — Year 1 - Semester 2
+  _Course('leic_prog', 'Programação',                                'PROG',  'leic', 1, 2),
+  _Course('leic_tc',   'Teoria da Computação',                       'TC',    'leic', 1, 2),
+  _Course('leic_am2',  'Análise Matemática II',                      'AM2',   'leic', 1, 2),
+  _Course('leic_f1',   'Física I',                                   'F1',    'leic', 1, 2),
+  _Course('leic_ac',   'Arquitetura de Computadores',                'AC',    'leic', 1, 2),
+
+// L.EIC — Year 2 - Semester 1
+  _Course('leic_aed',  'Algoritmos e Estruturas de Dados',           'AED',   'leic', 2, 1),
+  _Course('leic_ldts', 'Lab. de Desenho e Teste de Software',        'LDTS',  'leic', 2, 1),
+  _Course('leic_bd',   'Bases de Dados',                             'BD',    'leic', 2, 1),
+  _Course('leic_so',   'Sistemas Operativos',                        'SO',    'leic', 2, 1),
+  _Course('leic_f2',   'Física II',                                  'F2',    'leic', 2, 1),
+
+// L.EIC — Year 2 - Semester 2
+  _Course('leic_lcom', 'Laboratório de Computadores',                'LCOM',  'leic', 2, 2),
+  _Course('leic_ltw',  'Linguagens e Tecnologias Web',               'LTW',   'leic', 2, 2),
+  _Course('leic_esof', 'Engenharia de Software',                     'ESOF',  'leic', 2, 2),
+  _Course('leic_da',   'Desenho de Algoritmos',                      'DA',    'leic', 2, 2),
+  _Course('leic_me',   'Métodos Estatísticos',                       'ME',    'leic', 2, 2),
+
+// L.EIC — Year 3 - Semester 1
+  _Course('leic_ipc',  'Interação Pessoa Computador',                'IPC',   'leic', 3, 1),
+  _Course('leic_lbaw', 'Lab. de Bases de Dados e Aplicações Web',    'LBAW', 'leic', 3, 1),
+  _Course('leic_rcom', 'Redes de Computadores',                      'RCOM',  'leic', 3, 1),
+  _Course('leic_fsi',  'Fundamentos de Segurança Informática',       'FSI',   'leic', 3, 1),
+  _Course('leic_pfl',  'Programação Funcional e em Lógica',          'PFL',   'leic', 3, 1),
+
+// L.EIC — Year 3 - Semester 2
+  _Course('leic_cpd',  'Computação Paralela e Distribuída',          'CPD',   'leic', 3, 2),
+  _Course('leic_c',    'Compiladores',                               'C',     'leic', 3, 2),
+  _Course('leic_cg',   'Computação Gráfica',                         'CG',    'leic', 3, 2),
+  _Course('leic_pi',   'Projeto Integrador',                         'PI',    'leic', 3, 2),
+  _Course('leic_ia',   'Inteligência Artificial',                    'IA',    'leic', 3, 2),
+
+
   // L.EM
   _Course('lem_mec1',   'Mecânica I',                               'MEC1',  'lem', 1, 1),
   _Course('lem_am1',    'Análise Matemática I',                     'AM1',   'lem', 1, 1),
