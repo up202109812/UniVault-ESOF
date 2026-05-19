@@ -197,9 +197,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _infoRow(Icons.person_outline, 'Autor: ${widget.material.authorId}'),
+          _infoRow(Icons.person_outline, 'Autor: ${widget.material.authorName}'),
           const SizedBox(height: 8),
-          _infoRow(Icons.school_outlined, 'Cadeira: ${widget.material.courseName}'),
+          _infoRow(Icons.book_outlined, 'Cadeira: ${widget.material.subjectName}'),
+          const SizedBox(height: 8),
+          _infoRow(Icons.school_outlined, 'Curso: ${widget.material.courseName}'),
           const SizedBox(height: 8),
           _infoRow(Icons.monetization_on_outlined, '${widget.material.unlockCost} créditos'),
           const SizedBox(height: 8),

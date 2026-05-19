@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../services/firestore.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
-  //up + 9 digitos + @up.pt
+  // up + exatamente 9 dígitos + @up.pt
   static final RegExp _emailRegex = RegExp(r'^up\d{9}@up\.pt$');
 
   @override
@@ -51,9 +52,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: email,
         password: password,
       );
-      await userCredential.user?.updateDisplayName(name);
-      await FirestoreService.getStudentCredits(userCredential.user!.uid);
-      await userCredential.user?.reload();
+      final user = userCredential.user!;
+
+      await user.updateDisplayName(name);
+      await user.reload();
+
+      await FirebaseFirestore.instance.collection('students').doc(user.uid).set({
+        'id': user.uid,
+        'name': name,
+        'email': email,
+        'creditBalance': 5,
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await FirestoreService.getStudentCredits(user.uid);
+
+      await user.reload();
+      print('DEBUG: Utilizador criado - email: ${user.email}, displayName: ${user.displayName}');
 
       if (mounted) {
         _showSnack('Conta criada com sucesso!', isError: false);
@@ -66,7 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       } else if (e.code == 'invalid-email') {
         msg = 'Email inválido.';
       } else if (e.code == 'weak-password') {
-        msg = 'Password fraca.';
+        msg = 'Password demasiado fraca.';
       } else {
         msg = 'Erro: ${e.message}';
       }

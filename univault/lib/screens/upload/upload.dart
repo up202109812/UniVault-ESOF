@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
 import '../../services/firestore.dart';
@@ -185,6 +186,12 @@ class _UploadScreenState extends State<UploadScreen> {
       final courseName = _selectedDegree!.name;
       final subjectName = _selectedCourse!.name;
 
+      final user = FirebaseAuth.instance.currentUser;
+      String authorName = user?.displayName ?? '';
+      if (authorName.isEmpty) {
+        authorName = user?.email?.split('@').first ?? 'Anónimo';
+      }
+
       // TODO: implementar upload para Firebase Storage e obter downloadUrl
       const downloadUrl = '';
 
@@ -197,14 +204,13 @@ class _UploadScreenState extends State<UploadScreen> {
         unlockCost: 5,
         likeCount: 0,
         authorId: widget.userId,
+        authorName: authorName,        // ← NOVO: guarda o nome do autor
         courseId: courseId,
         courseName: courseName,
         subjectName: subjectName,
       );
 
       await FirestoreService.saveMaterial(material);
-
-      // Dar 5 créditos ao autor pelo upload
       await FirestoreService.addCredits(widget.userId, 5);
 
       if (mounted) {
