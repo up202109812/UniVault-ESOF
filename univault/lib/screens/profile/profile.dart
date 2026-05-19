@@ -323,7 +323,7 @@ class _UploadTile extends StatelessWidget {
                 children: [
                   const Icon(Icons.star, color: Colors.amber, size: 12),
                   const SizedBox(width: 2),
-                  Text('+5', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text('+1', style: TextStyle(color: Colors.green.shade700, fontSize: 11, fontWeight: FontWeight.bold)),
                 ],
               ),
             ),
