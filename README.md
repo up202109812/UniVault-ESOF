@@ -246,6 +246,10 @@ To conclude, in this sprint we managed to implement the features that were previ
 
 We may also add new user stories of some features that we want to implement but we did not realised in the past.
 
+## Sprint 3
+
+## Final Release
+
 ### Use of Artificial Intelligence
 
 During the development of this project, Artificial Intelligence tools were used as complementary support to the team’s work. AI tools (mainly ChatGPT and Claude) were used as development support tools for debugging, project organization, without replacing the analysis, implementation, and validation carried out by the team members.
@@ -258,12 +262,6 @@ AI tools were used to support several aspects of the development process, includ
 - identification and correction of small bugs, compilation errors, and merge conflicts;
 - clarification of questions related to Flutter, Firebase, Git, and branch management;
 - improvements in code readability, consistency, and maintainability.
-
-## Sprint 3
-
-## Sprint 4
-
-## Final Release
 
 ### Setup
  
