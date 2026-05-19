@@ -181,19 +181,44 @@ class FirestoreService {
     required int cost,
   }) async {
     try {
-      // 1. Spend credits (update balance)
+      // Get the material's author
+      final materialDoc =
+      await _firestore.collection('materials').doc(materialId).get();
+
+      final authorId = materialDoc.data()?['authorId'];
+      if (authorId == null) return;
+
+      // Avoid buying our own material
+      if (authorId == studentId) return;
+      // Spend buyer's credits
       await spendCredits(studentId, cost);
 
-      // 2. Create a transaction document
-      final transactionId = 'tx_${DateTime.now().millisecondsSinceEpoch}_${studentId}';
+      // Create transactions
+      final transactionId =
+          'tx_${DateTime.now().millisecondsSinceEpoch}_${studentId}';
+
       await _firestore.collection('transactions').doc(transactionId).set({
         'id': transactionId,
         'studentId': studentId,
         'materialId': materialId,
-        'type': 2, // TransactionType.spent.index
+        'type': 2,
         'amount': cost,
         'timestamp': FieldValue.serverTimestamp(),
       });
+
+      // Count how many purchases
+      final purchases = await _firestore
+          .collection('transactions')
+          .where('materialId', isEqualTo: materialId)
+          .where('type', isEqualTo: 2)
+          .get();
+
+      int total = purchases.docs.length;
+
+      // Every 5 purchases → +1 bonus credit for the author
+      if (total % 5 == 0) {
+        await addCredits(authorId, 1);
+      }
     } catch (e) {
       print('Erro ao registrar desbloqueio: $e');
       rethrow;

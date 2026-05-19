@@ -194,7 +194,7 @@ class _UploadScreenState extends State<UploadScreen> {
         description: desc,
         fileURL: downloadUrl,
         type: _selectedType,
-        unlockCost: 5,
+        unlockCost: 1,
         likeCount: 0,
         authorId: widget.userId,
         courseId: courseId,
@@ -204,8 +204,8 @@ class _UploadScreenState extends State<UploadScreen> {
 
       await FirestoreService.saveMaterial(material);
 
-      // Dar 5 créditos ao autor pelo upload
-      await FirestoreService.addCredits(widget.userId, 5);
+      // Dar 1 créditos ao autor pelo upload
+      await FirestoreService.addCredits(widget.userId, 1);
 
       if (mounted) {
         _snack('Resumo submetido com sucesso!', color: const Color(0xFF2E7D32));
