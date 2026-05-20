@@ -33,6 +33,8 @@ const _degrees = [
   _Degree('lemat', 'L.EMat — Eng. de Materiais',                'L.EMat'),
   _Degree('legi',  'L.EGI — Eng. e Gestão Industrial',          'L.EGI'),
   _Degree('leea',  'L.EEA — Eng. Aeroespacial',                 'L.EEA'),
+  _Degree('lea',  'L.EA — Eng. do Ambiente',                    'L.EA'),
+  _Degree('lemg',  'L.EMG — Eng. de Minas e Geo-Ambiente',      'L.EMG'),
 ];
 
 const _courses = [
@@ -80,20 +82,423 @@ const _courses = [
   _Course('leic_ia',   'Inteligência Artificial',                    'IA',    'leic', 3, 2),
 
 
-  // L.EM
-  _Course('lem_mec1',   'Mecânica I',                               'MEC1',  'lem', 1, 1),
-  _Course('lem_am1',    'Análise Matemática I',                     'AM1',   'lem', 1, 1),
-  _Course('lem_termo',  'Termodinâmica',                            'TERM',  'lem', 1, 2),
-  _Course('lem_mdf',    'Mecânica dos Fluidos',                     'MDF',   'lem', 2, 1),
-  _Course('lem_rmat',   'Resistência dos Materiais',                'RMAT',  'lem', 2, 2),
-  // L.EC
-  _Course('lec_const1', 'Construção I',                             'CONS1', 'lec', 1, 1),
-  _Course('lec_estru',  'Estruturas',                               'EST',   'lec', 2, 1),
-  _Course('lec_hidro',  'Hidráulica',                               'HID',   'lec', 2, 2),
-  // L.EE
-  _Course('lee_circ1',  'Circuitos I',                              'CIRC1', 'lee', 1, 1),
-  _Course('lee_elect',  'Electrónica',                              'ELET',  'lee', 2, 1),
-  _Course('lee_sist',   'Sistemas de Controlo',                     'SC',    'lee', 2, 2),
+// L.BIO — Year 1 - Semester 1
+_Course('lbio_fqui',  'Fundamentos de Química',                      'FQUI',  'lbio', 1, 1),
+_Course('lbio_mati',  'Matemática I',                                'MATI',  'lbio', 1, 1),
+_Course('lbio_ipcom', 'Introdução à Programação Científica',         'IPCOM', 'lbio', 1, 1),
+_Course('lbio_ffis',  'Fundamentos de Física',                       'FFIS',  'lbio', 1, 1),
+_Course('lbio_cmbio', 'Ciências dos Materiais em Bioengenharia',     'CMBIO', 'lbio', 1, 1),
+
+// L.BIO — Year 1 - Semester 2
+_Course('lbio_term',  'Termodinâmica',                               'TERM',  'lbio', 1, 2),
+_Course('lbio_qobi',  'Química Orgânica e Biológica',                'QOBI',  'lbio', 1, 2),
+_Course('lbio_matii', 'Matemática II',                               'MATII', 'lbio', 1, 2),
+_Course('lbio_biocel','Biologia Celular',                            'BIOCEL', 'lbio', 1, 2),
+_Course('lbio_bfis',  'Biofísica',                                   'BFIS',  'lbio', 1, 2),
+
+// L.BIO — Year 2 - Semester 1
+_Course('lbio_matiii','Matemática III',                              'MATIII','lbio', 2, 1),
+_Course('lbio_mflu',  'Mecânica dos Fluidos',                        'MFLU',  'lbio', 2, 1),
+_Course('lbio_elel',  'Eletricidade e Eletromagnetismo',             'ELEL',  'lbio', 2, 1),
+_Course('lbio_mger',  'Microbiologia Geral',                         'MGER',  'lbio', 2, 1),
+_Course('lbio_fti',   'Fenómenos de Transferência I',                'FTI',   'lbio', 2, 1),
+
+// L.BIO — Year 2 - Semester 2
+_Course('lbio_mnes',  'Métodos Numéricos e Estatísticos',            'MNES',  'lbio', 2, 2),
+_Course('lbio_iesb',  'Introdução à Engenharia de Sistemas e Bioprocessos', 'IESB', 'lbio', 2, 2),
+_Course('lbio_sele',  'Sinais e Eletrónica',                         'SELE',  'lbio', 2, 2),
+_Course('lbio_bmol',  'Biologia Molecular',                          'BMOL',  'lbio', 2, 2),
+_Course('lbio_bioq',  'Bioquímica',                                  'BIOQ',  'lbio', 2, 2),
+
+// L.BIO — Year 3 - Semester 1
+_Course('lbio_sac',   'Sensores, Atuadores e Controlo',              'SAC',   'lbio', 3, 1),
+_Course('lbio_psfi',  'Processamento de Sinais Fisiológicos',        'PSFI',  'lbio', 3, 1),
+_Course('lbio_isbi',  'Interfaces em Sistemas Biológicos',           'ISBI',  'lbio', 3, 1),
+_Course('lbio_eda',   'Estruturas de Dados e Algoritmos',            'EDA',   'lbio', 3, 1),
+_Course('lbio_ah',    'Anatomia Humana',                             'AH',    'lbio', 3, 1),
+
+// L.BIO — Year 3 - Semester 2
+_Course('lbio_aibi',  'Análise de Imagem Biomédica',                 'AIBI',  'lbio', 3, 2),
+_Course('lbio_bchu',  'Biomecânica do Corpo Humano',                 'BCHU',  'lbio', 3, 2),
+_Course('lbio_eb',    'Engenharia de Biomateriais',                  'EB',    'lbio', 3, 2),
+_Course('lbio_ib',    'Instrumentação Biomédica',                    'IB',    'lbio', 3, 2),
+_Course('lbio_piebiom','Projeto Integrador em Engenharia Biomédica', 'PIEBIOM','lbio', 3, 2),
+
+// L.AERO — Year 1 - Semester 1
+  _Course('laero_alga',  'Álgebra Linear e Geometria Analítica',       'ALGA',  'laero', 1, 1),
+  _Course('laero_ami',   'Análise Matemática I',                       'AMI',   'laero', 1, 1),
+  _Course('laero_cm',    'Ciência dos Materiais',                      'CM',    'laero', 1, 1),
+  _Course('laero_deac',  'Desenho de Engenharia Assistido por Computador', 'DEAC', 'laero', 1, 1),
+  _Course('laero_prog',  'Programação',                                'PROG',  'laero', 1, 1),
+
+// L.AERO — Year 1 - Semester 2
+  _Course('laero_aed',   'Algoritmos e Estruturas de Dados',           'AED',   'laero', 1, 2),
+  _Course('laero_amii',  'Análise Matemática II',                      'AMII',  'laero', 1, 2),
+  _Course('laero_circ',  'Circuitos',                                  'CIRC',  'laero', 1, 2),
+  _Course('laero_meci',  'Mecânica I',                                 'MECI',  'laero', 1, 2),
+  _Course('laero_termo', 'Termodinâmica',                              'TERMO', 'laero', 1, 2),
+
+// L.AERO — Year 2 - Semester 1
+  _Course('laero_amiii', 'Análise Matemática III',                     'AMIII', 'laero', 2, 1),
+  _Course('laero_cea',   'Competição em Engenharia Aeroespacial',      'CEA',   'laero', 2, 1),
+  _Course('laero_pe',    'Probabilidades e Estatística',               'PE',    'laero', 2, 1),
+  _Course('laero_ei',    'Eletrónica e Instrumentação',                'EI',    'laero', 2, 1),
+  _Course('laero_mf',    'Mecânica dos Fluidos',                       'MF',    'laero', 2, 1),
+  _Course('laero_mecii', 'Mecânica II',                                'MECII', 'laero', 2, 1),
+
+// L.AERO — Year 2 - Semester 2
+  _Course('laero_aeroi', 'Aerodinâmica I',                             'AEROI', 'laero', 2, 2),
+  _Course('laero_an',    'Análise Numérica',                           'AN',    'laero', 2, 2),
+  _Course('laero_ms',    'Mecânica dos Sólidos',                       'MS',    'laero', 2, 2),
+  _Course('laero_ss',    'Sinais e Sistemas',                          'SS',    'laero', 2, 2),
+  _Course('laero_eo',    'Eletromagnetismo e Ótica',                   'EO',    'laero', 2, 2),
+
+// L.AERO — Year 3 - Semester 1
+  _Course('laero_aeroii','Aerodinâmica II',                            'AEROII',  'laero', 3, 1),
+  _Course('laero_este',  'Estruturas Aeroespaciais',                   'ESTEAERO','laero', 3, 1),
+  _Course('laero_mpfa',  'Materiais e Processos de Fabrico Aeroespacial', 'MPFAERO', 'laero', 3, 1),
+  _Course('laero_rc',    'Redes de Computadores',                      'RC',       'laero', 3, 1),
+  _Course('laero_cont',  'Controlo',                                   'CONT',     'laero', 3, 1),
+
+// L.AERO — Year 3 - Semester 2
+  _Course('laero_fav',   'Fundamentos de Aviónica',                    'FAV',    'laero', 3, 2),
+  _Course('laero_mvc',   'Mecânica de Voo e Controlo',                 'MVC',    'laero', 3, 2),
+  _Course('laero_peaero','Projeto de Engenharia Aeroespacial',         'PEAERO', 'laero', 3, 2),
+  _Course('laero_pt',    'Propulsão e Turbomáquinas',                  'PT',     'laero', 3, 2),
+
+// L.EC — Year 1 - Semester 1
+  _Course('lec_alg',    'Álgebra',                                     'ALG',   'lec', 1, 1),
+  _Course('lec_am1',    'Análise Matemática 1',                        'AM1',   'lec', 1, 1),
+  _Course('lec_c',      'Computação',                                  'C',     'lec', 1, 1),
+  _Course('lec_dt',     'Desenho Técnico',                             'DT',    'lec', 1, 1),
+  _Course('lec_hec',    'História da Engenharia Civil',                'HEC',   'lec', 1, 1),
+
+// L.EC — Year 1 - Semester 2
+  _Course('lec_an',     'Análise Numérica',                            'AN',    'lec', 1, 2),
+  _Course('lec_m1',     'Mecânica 1',                                  'M1',    'lec', 1, 2),
+  _Course('lec_tsig',   'Topografia e Sistemas de Informação Geográfica', 'TSIG', 'lec', 1, 2),
+  _Course('lec_am2',    'Análise Matemática 2',                        'AM2',   'lec', 1, 2),
+  _Course('lec_f',      'Física',                                      'F',     'lec', 1, 2),
+
+// L.EC — Year 2 - Semester 1
+  _Course('lec_m2',     'Mecânica 2',                                  'M2',    'lec', 2, 1),
+  _Course('lec_ge',     'Geologia da Engenharia',                      'GE',    'lec', 2, 1),
+  _Course('lec_rm1',    'Resistência dos Materiais 1',                 'RM1',   'lec', 2, 1),
+  _Course('lec_arq',    'Arquitetura',                                 'ARQ',   'lec', 2, 1),
+  _Course('lec_am3',    'Análise Matemática 3',                        'AM3',   'lec', 2, 1),
+
+// L.EC — Year 2 - Semester 2
+  _Course('lec_pe',     'Probabilidades e Estatística',                'PE',    'lec', 2, 2),
+  _Course('lec_pt',     'Planeamento do Território',                   'PT',    'lec', 2, 2),
+  _Course('lec_io',     'Investigação Operacional',                    'IO',    'lec', 2, 2),
+  _Course('lec_rm2',    'Resistência dos Materiais 2',                 'RM2',   'lec', 2, 2),
+  _Course('lec_mc',     'Materiais de Construção',                     'MC',    'lec', 2, 2),
+
+// L.EC — Year 3 - Semester 1
+  _Course('lec_fc',     'Física das Construções',                      'FC',    'lec', 3, 1),
+  _Course('lec_h1',     'Hidráulica 1',                                'H1',    'lec', 3, 1),
+  _Course('lec_te',     'Teoria das Estruturas',                       'TE',    'lec', 3, 1),
+  _Course('lec_aut',    'Ambiente Urbano e Transportes',               'AUT',   'lec', 3, 1),
+  _Course('lec_vc',     'Vias de Comunicação',                         'VC',    'lec', 3, 1),
+
+// L.EC — Year 3 - Semester 2
+  _Course('lec_h2',     'Hidráulica 2',                                'H2',    'lec', 3, 2),
+  _Course('lec_pi',     'Projeto Integrador',                          'PI',    'lec', 3, 2),
+  _Course('lec_tc',     'Tecnologia das Construções',                  'TC',    'lec', 3, 2),
+  _Course('lec_ms',     'Mecânica dos Solos',                          'MS',    'lec', 3, 2),
+  _Course('lec_be',     'Betão Estrutural',                            'BE',    'lec', 3, 2),
+
+// L.EMAT — Year 1 - Semester 1
+  _Course('lemat_alg',   'Álgebra',                                    'ALG',   'lemat', 1, 1),
+  _Course('lemat_f1',    'Física I',                                   'F I',   'lemat', 1, 1),
+  _Course('lemat_q1',    'Química I',                                  'Q I',   'lemat', 1, 1),
+  _Course('lemat_am1',   'Análise Matemática I',                       'AM I',  'lemat', 1, 1),
+  _Course('lemat_em1',   'Engenharia de Materiais I',                  'EM I',  'lemat', 1, 1),
+
+// L.EMAT — Year 1 - Semester 2
+  _Course('lemat_cp',    'Computação e Programação',                   'CP',    'lemat', 1, 2),
+  _Course('lemat_dt',    'Desenho Técnico',                            'DT',    'lemat', 1, 2),
+  _Course('lemat_em2',   'Engenharia de Materiais II',                 'EM II', 'lemat', 1, 2),
+  _Course('lemat_am2',   'Análise Matemática II',                      'AM II', 'lemat', 1, 2),
+  _Course('lemat_q2',    'Química II',                                 'Q II',  'lemat', 1, 2),
+
+// L.EMAT — Year 2 - Semester 1
+  _Course('lemat_f2',    'Física II',                                  'F II',  'lemat', 2, 1),
+  _Course('lemat_lm',    'Laboratórios de Materiais',                  'LM',    'lemat', 2, 1),
+  _Course('lemat_dac',   'Desenho Assistido por Computador',           'DAC',   'lemat', 2, 1),
+  _Course('lemat_an',    'Análise Numérica',                           'A N',   'lemat', 2, 1),
+  _Course('lemat_de',    'Diagramas de Equilíbrio',                    'DE',    'lemat', 2, 1),
+
+// L.EMAT — Year 2 - Semester 2
+  _Course('lemat_est',   'Estatística',                                'EST',   'lemat', 2, 2),
+  _Course('lemat_qf',    'Química Física',                             'QF',    'lemat', 2, 2),
+  _Course('lemat_fcm',   'Fundamentos de Ciência dos Materiais',       'FCM',   'lemat', 2, 2),
+  _Course('lemat_tcm',   'Técnicas de Caracterização dos Materiais',   'TCM',   'lemat', 2, 2),
+  _Course('lemat_cmm',   'Comportamento Mecânico dos Materiais',       'CMM',   'lemat', 2, 2),
+
+// L.EMAT — Year 3 - Semester 1
+  _Course('lemat_tt',    'Tratamentos Térmicos',                       'TT',    'lemat', 3, 1),
+  _Course('lemat_mc',    'Materiais Cerâmicos',                        'MC',    'lemat', 3, 1),
+  _Course('lemat_mp',    'Materiais Poliméricos',                      'MP',    'lemat', 3, 1),
+  _Course('lemat_ccm',   'Complementos de Ciência dos Materiais',      'CCM',   'lemat', 3, 1),
+  _Course('lemat_n',     'Nanomateriais',                              'N',     'lemat', 3, 1),
+
+// L.EMAT — Year 3 - Semester 2
+  _Course('lemat_io',    'Investigação Operacional',                   'IO',    'lemat', 3, 2),
+  _Course('lemat_pl',    'Projeto de Licenciatura',                    'PL',    'lemat', 3, 2),
+  _Course('lemat_mm',    'Materiais Metálicos',                        'MM',    'lemat', 3, 2),
+  _Course('lemat_b',     'Biomateriais',                               'B',     'lemat', 3, 2),
+  _Course('lemat_ei',    'Electroquímica e Interfaces',                'EI',    'lemat', 3, 2),
+
+// L.EA — Year 1 - Semester 1
+  _Course('lea_alg',     'Álgebra',                                    'ALG',    'lea', 1, 1),
+  _Course('lea_iea',     'Introdução à Engenharia do Ambiente',        'IEA',    'lea', 1, 1),
+  _Course('lea_dt',      'Desenho Técnico',                            'DT',     'lea', 1, 1),
+  _Course('lea_ip',      'Informática e Programação',                  'IP',     'lea', 1, 1),
+  _Course('lea_qa1',     'Química Ambiental I',                        'QA I',   'lea', 1, 1),
+  _Course('lea_am1',     'Análise Matemática I',                       'AM I',   'lea', 1, 1),
+
+// L.EA — Year 1 - Semester 2
+  _Course('lea_qa2',     'Química Ambiental II',                       'QA II',  'lea', 1, 2),
+  _Course('lea_lca1',    'Laboratórios de Ciências do Ambiente I',     'LCA I',  'lea', 1, 2),
+  _Course('lea_f1',      'Física I',                                   'F I',    'lea', 1, 2),
+  _Course('lea_ma',      'Microbiologia Ambiental',                    'MA',     'lea', 1, 2),
+  _Course('lea_am2',     'Análise Matemática II',                      'AM II',  'lea', 1, 2),
+
+// L.EA — Year 2 - Semester 1
+  _Course('lea_f2',      'Física II',                                  'F II',   'lea', 2, 1),
+  _Course('lea_cer',     'Caracterização de Efluentes e Resíduos',     'CER',    'lea', 2, 1),
+  _Course('lea_t',       'Termodinâmica',                              'T',      'lea', 2, 1),
+  _Course('lea_lca2',    'Laboratórios de Ciências do Ambiente II',    'LCA II', 'lea', 2, 1),
+  _Course('lea_mn',      'Métodos Numéricos',                          'MN',     'lea', 2, 1),
+
+// L.EA — Year 2 - Semester 2
+  _Course('lea_lca3',    'Laboratórios de Ciências do Ambiente III',   'LCA III','lea', 2, 2),
+  _Course('lea_ga',      'Geologia Ambiental',                         'GA',     'lea', 2, 2),
+  _Course('lea_mf',      'Mecânica de Fluidos',                        'MF',     'lea', 2, 2),
+  _Course('lea_ctsig',   'Cartografia, Topografia e SIG',              'CTSIG',  'lea', 2, 2),
+  _Course('lea_me',      'Métodos Estatísticos',                       'ME',     'lea', 2, 2),
+
+// L.EA — Year 3 - Semester 1
+  _Course('lea_ee',      'Ecologia e Ecotoxicologia',                  'EE',     'lea', 3, 1),
+  _Course('lea_tcm',     'Transferência de Calor e Massa',             'TCM',    'lea', 3, 1),
+  _Course('lea_lea',     'Laboratórios de Engenharia do Ambiente',     'LEA',    'lea', 3, 1),
+  _Course('lea_md',      'Métodos de Decisão',                         'MD',     'lea', 3, 1),
+  _Course('lea_ha',      'Hidráulica Aplicada',                        'HA',     'lea', 3, 1),
+
+// L.EA — Year 3 - Semester 2
+  _Course('lea_rb',      'Reatores Biológicos',                        'RB',     'lea', 3, 2),
+  _Course('lea_fda',     'Ferramentas de Decisão Ambiental',           'FDA',    'lea', 3, 2),
+  _Course('lea_pi',      'Projeto Integrador',                         'PI',     'lea', 3, 2),
+  _Course('lea_pur',     'Planeamento Urbano e Regional',              'PUR',    'lea', 3, 2),
+  _Course('lea_ea',      'Energia e Ambiente',                         'EA',     'lea', 3, 2),
+
+// L.EMG — Year 1 - Semester 1
+  _Course('lemg_am1',    'Análise Matemática I',                            'AM I',   'lemg', 1, 1),
+  _Course('lemg_alg',    'Álgebra',                                         'ALG',    'lemg', 1, 1),
+  _Course('lemg_mp',     'Mineralogia e Petrologia',                        'MP',     'lemg', 1, 1),
+  _Course('lemg_iemg',   'Introdução à Engenharia de Minas e Geo-Ambiente', 'IEMG',   'lemg', 1, 1),
+  _Course('lemg_dt',     'Desenho Técnico',                                 'DT',     'lemg', 1, 1),
+  _Course('lemg_q1',     'Química I',                                       'Q I',    'lemg', 1, 1),
+
+// L.EMG — Year 1 - Semester 2
+  _Course('lemg_cp',     'Computadores e Programação',                      'CP',     'lemg', 1, 2),
+  _Course('lemg_am2',    'Análise Matemática II',                           'AM II',  'lemg', 1, 2),
+  _Course('lemg_f1',     'Física I',                                        'F I',    'lemg', 1, 2),
+  _Course('lemg_geo',    'Geologia',                                        'GEO',    'lemg', 1, 2),
+  _Course('lemg_q2',     'Química II',                                      'Q II',   'lemg', 1, 2),
+
+// L.EMG — Year 2 - Semester 1
+  _Course('lemg_mn',     'Métodos Numéricos',                               'MN',     'lemg', 2, 1),
+  _Course('lemg_md',     'Métodos de Decisão',                              'MD',     'lemg', 2, 1),
+  _Course('lemg_rm',     'Resistência dos Materiais',                       'RM',     'lemg', 2, 1),
+  _Course('lemg_f2',     'Física II',                                       'F II',   'lemg', 2, 1),
+
+// L.EMG — Year 2 - Semester 2
+  _Course('lemg_cm',     'Caracterização de Materiais',                     'CM',     'lemg', 2, 2),
+  _Course('lemg_ctsig',  'Cartografia, Topografia e SIG',                   'CTSIG',  'lemg', 2, 2),
+  _Course('lemg_me',     'Métodos Estatísticos',                            'ME',     'lemg', 2, 2),
+  _Course('lemg_sd',     'Sistemas Dinâmicos',                              'SD',     'lemg', 2, 2),
+
+// L.EMG — Year 3 - Semester 1
+  _Course('lemg_aad',    'Aquisição e Análise de Dados',                    'AAD',    'lemg', 3, 1),
+  _Course('lemg_tmpr1',  'Tratamento de Matérias Primas e Resíduos I',      'TMPR I', 'lemg', 3, 1),
+  _Course('lemg_dm',     'Desmonte de Maciços',                             'DM',     'lemg', 3, 1),
+  _Course('lemg_ge',     'Gestão Empresarial',                              'GE',     'lemg', 3, 1),
+  _Course('lemg_pg',     'Prospecção Geofísica',                            'PG',     'lemg', 3, 1),
+
+// L.EMG — Year 3 - Semester 2
+  _Course('lemg_tmpr2',  'Tratamento de Matérias Primas e Resíduos II',     'TMPR II','lemg', 3, 2),
+  _Course('lemg_met',    'Metalogénese',                                    'MET',    'lemg', 3, 2),
+  _Course('lemg_ms',     'Mecânica dos Solos',                              'MS',     'lemg', 3, 2),
+  _Course('lemg_pi',     'Projeto Integrador',                              'PI',     'lemg', 3, 2),
+  _Course('lemg_los',    'Lavra e Obras Subterrâneas',                      'LOS',    'lemg', 3, 2),
+
+// L.EGI — Year 1 - Semester 1
+  _Course('legi_am1',   'Análise Matemática I',                         'AM I',  'legi', 1, 1),
+  _Course('legi_alga',  'Álgebra Linear e Geometria Analítica',          'ALGA',  'legi', 1, 1),
+  _Course('legi_di',    'Desenho Industrial',                            'DI',    'legi', 1, 1),
+  _Course('legi_ee',    'Eletricidade e Eletromagnetismo',               'EE',    'legi', 1, 1),
+  _Course('legi_pc1',   'Programação de Computadores I',                 'PC I',  'legi', 1, 1),
+
+// L.EGI — Year 1 - Semester 2
+  _Course('legi_am2',   'Análise Matemática II',                         'AM II', 'legi', 1, 2),
+  _Course('legi_an',    'Análise Numérica',                              'A N',   'legi', 1, 2),
+  _Course('legi_e',     'Economia',                                      'E',     'legi', 1, 2),
+  _Course('legi_pc2',   'Programação de Computadores II',                'PC II', 'legi', 1, 2),
+  _Course('legi_m',     'Materiais',                                     'M',     'legi', 1, 2),
+
+// L.EGI — Year 2 - Semester 1
+  _Course('legi_m1',    'Mecânica I',                                    'M I',   'legi', 2, 1),
+  _Course('legi_t',     'Termodinâmica',                                 'T',     'legi', 2, 1),
+  _Course('legi_am3',   'Análise Matemática III',                        'AM III','legi', 2, 1),
+  _Course('legi_est',   'Estatística',                                   'EST',   'legi', 2, 1),
+  _Course('legi_c',     'Contabilidade',                                 'C',     'legi', 2, 1),
+
+// L.EGI — Year 2 - Semester 2
+  _Course('legi_mf',    'Mecânica dos Fluidos',                          'MF',    'legi', 2, 2),
+  _Course('legi_pf',    'Processos de Fabrico',                          'PF',    'legi', 2, 2),
+  _Course('legi_m2',    'Mecânica II',                                   'M II',  'legi', 2, 2),
+  _Course('legi_sa',    'Sensores e Atuadores',                          'SA',    'legi', 2, 2),
+  _Course('legi_gf',    'Gestão Financeira',                             'GF',    'legi', 2, 2),
+
+// L.EGI — Year 3 - Semester 1
+  _Course('legi_tc',    'Transferência de Calor',                        'TC',    'legi', 3, 1),
+  _Course('legi_slp',   'Sistemas Lógicos Programáveis',                 'SLP',   'legi', 3, 1),
+  _Course('legi_io',    'Investigação Operacional',                      'IO',    'legi', 3, 1),
+  _Course('legi_rm',    'Resistência dos Materiais',                     'RM',    'legi', 3, 1),
+  _Course('legi_dac',   'Desenho Assistido por Computador',              'DAC',   'legi', 3, 1),
+
+// L.EGI — Year 3 - Semester 2
+  _Course('legi_go',    'Gestão de Operações',                           'GO',    'legi', 3, 2),
+  _Course('legi_pegi',  'Projeto em Engenharia e Gestão Industrial',     'PEGI',  'legi', 3, 2),
+  _Course('legi_oge',   'Organização e Gestão de Empresas',              'OGE',   'legi', 3, 2),
+  _Course('legi_si',    'Sistemas de Informação',                        'SI',    'legi', 3, 2),
+
+// L.EEC — Year 1 - Semester 1
+  _Course('leec_am1',   'Análise Matemática 1',                         'AM1',   'leec', 1, 1),
+  _Course('leec_alg',   'Álgebra',                                      'ALG',   'leec', 1, 1),
+  _Course('leec_cir1',  'Circuitos 1',                                  'CIR1',  'leec', 1, 1),
+  _Course('leec_prog',  'Programação',                                  'PROG',  'leec', 1, 1),
+  _Course('leec_sd',    'Sistemas Digitais',                            'SD',    'leec', 1, 1),
+
+// L.EEC — Year 1 - Semester 2
+  _Course('leec_am2',   'Análise Matemática 2',                         'AM2',   'leec', 1, 2),
+  _Course('leec_cir2',  'Circuitos 2',                                  'CIR2',  'leec', 1, 2),
+  _Course('leec_eda',   'Estruturas de Dados e Algoritmos',             'EDA',   'leec', 1, 2),
+  _Course('leec_mo',    'Mecânica e Ondas',                             'MO',    'leec', 1, 2),
+  _Course('leec_pe',    'Probabilidades e Estatística',                 'PE',    'leec', 1, 2),
+
+// L.EEC — Year 2 - Semester 1
+  _Course('leec_emag',  'Eletromagnetismo',                             'EMAG',  'leec', 2, 1),
+  _Course('leec_am3',   'Análise Matemática 3',                         'AM3',   'leec', 2, 1),
+  _Course('leec_ss',    'Sinais e Sistemas',                            'SS',    'leec', 2, 1),
+  _Course('leec_mn',    'Métodos Numéricos',                            'MN',    'leec', 2, 1),
+  _Course('leec_ac',    'Arquitetura de Computadores',                  'AC',    'leec', 2, 1),
+
+// L.EEC — Year 2 - Semester 2
+  _Course('leec_cont',  'Controlo',                                     'CONT',  'leec', 2, 2),
+  _Course('leec_tem',   'Termodinâmica e Estrutura da Matéria',         'TEM',   'leec', 2, 2),
+  _Course('leec_oe',    'Ondas Eletromagnéticas',                       'OE',    'leec', 2, 2),
+  _Course('leec_ele1',  'Eletrónica 1',                                 'ELE1',  'leec', 2, 2),
+  _Course('leec_fme',   'Fundamentos de Máquinas Elétricas',            'FME',   'leec', 2, 2),
+
+// L.EEC — Year 3 - Semester 1
+  _Course('leec_io',    'Investigação Operacional',                     'IO',    'leec', 3, 1),
+  _Course('leec_fps',   'Fundamentos de Processamento de Sinal',        'FPS',   'leec', 3, 1),
+  _Course('leec_ft',    'Fundamentos de Telecomunicações',              'FT',    'leec', 3, 1),
+  _Course('leec_ele2',  'Eletrónica 2',                                 'ELE2',  'leec', 3, 1),
+  _Course('leec_see',   'Sistemas Elétricos de Energia',                'SEE',   'leec', 3, 1),
+
+// L.EEC — Year 3 - Semester 2
+  _Course('leec_pi',    'Projeto Integrador',                           'PI',    'leec', 3, 2),
+
+// L.EM — Year 1 - Semester 1
+  _Course('lem_oge',    'Organização e Gestão de Empresas',             'OGE',   'lem', 1, 1),
+  _Course('lem_dt',     'Desenho Técnico',                              'DT',    'lem', 1, 1),
+  _Course('lem_alga',   'Álgebra Linear e Geometria Analítica',         'ALGA',  'lem', 1, 1),
+  _Course('lem_am1',    'Análise Matemática I',                         'AM I',  'lem', 1, 1),
+  _Course('lem_cm',     'Ciência dos Materiais',                        'CM',    'lem', 1, 1),
+
+// L.EM — Year 1 - Semester 2
+  _Course('lem_t1',     'Termodinâmica I',                              'T I',   'lem', 1, 2),
+  _Course('lem_pc1',    'Programação de Computadores I',                'PC I',  'lem', 1, 2),
+  _Course('lem_m1',     'Mecânica I',                                   'M I',   'lem', 1, 2),
+  _Course('lem_am2',    'Análise Matemática II',                        'AM II', 'lem', 1, 2),
+  _Course('lem_dcm',    'Desenho de Construção Mecânica',               'DCM',   'lem', 1, 2),
+  _Course('lem_iem',    'Introdução à Engenharia Mecânica',             'IEM',   'lem', 1, 2),
+
+// L.EM — Year 2 - Semester 1
+  _Course('lem_mm',     'Materiais Metálicos',                          'MM',    'lem', 2, 1),
+  _Course('lem_m2',     'Mecânica II',                                  'M II',  'lem', 2, 1),
+  _Course('lem_an',     'Análise Numérica',                             'A N',   'lem', 2, 1),
+  _Course('lem_am3',    'Análise Matemática III',                       'AM III','lem', 2, 1),
+  _Course('lem_t2',     'Termodinâmica II',                             'T II',  'lem', 2, 1),
+
+// L.EM — Year 2 - Semester 2
+  _Course('lem_msl',    'Mecânica dos Sólidos',                         'MSL',   'lem', 2, 2),
+  _Course('lem_mf1',    'Mecânica dos Fluidos I',                       'MF I',  'lem', 2, 2),
+  _Course('lem_mnm',    'Materiais Não-Metálicos',                      'MNM',   'lem', 2, 2),
+  _Course('lem_e',      'Eletricidade',                                 'E',     'lem', 2, 2),
+  _Course('lem_cfac',   'Conceção e Fabrico Assistidos por Computador', 'CFAC',  'lem', 2, 2),
+
+// L.EM — Year 3 - Semester 1
+  _Course('lem_est',    'Estatística',                                  'EST',   'lem', 3, 1),
+  _Course('lem_shp',    'Sistemas Hidráulicos e Pneumáticos',           'SHP',   'lem', 3, 1),
+  _Course('lem_me',     'Mecânica das Estruturas',                      'ME',    'lem', 3, 1),
+  _Course('lem_mf2',    'Mecânica dos Fluidos II',                      'MF II', 'lem', 3, 1),
+  _Course('lem_pf1',    'Processos de Fabrico I',                       'PF I',  'lem', 3, 1),
+
+// L.EM — Year 3 - Semester 2
+  _Course('lem_om',     'Órgãos de Máquinas',                           'OM',    'lem', 3, 2),
+  _Course('lem_ai',     'Automação Industrial',                         'AI',    'lem', 3, 2),
+  _Course('lem_tc',     'Transferência de Calor',                       'TC',    'lem', 3, 2),
+  _Course('lem_pf2',    'Processos de Fabrico II',                      'PF II', 'lem', 3, 2),
+  _Course('lem_pec',    'Projeto Experimental & Computacional',         'PEC',   'lem', 3, 2),
+
+// L.EQ — Year 1 - Semester 1
+  _Course('leq_ami',    'Análise Matemática I',                         'AMI',   'leq', 1, 1),
+  _Course('leq_qoi',    'Química Orgânica I',                           'QOI',   'leq', 1, 1),
+  _Course('leq_alg',    'Álgebra',                                      'ALG',   'leq', 1, 1),
+  _Course('leq_ieq',    'Introdução à Engenharia Química',              'IEQ',   'leq', 1, 1),
+  _Course('leq_qi',     'Química I',                                    'QI',    'leq', 1, 1),
+
+// L.EQ — Year 1 - Semester 2
+  _Course('leq_sct',    'Seminários em Competências Transversais',      'SCT',   'leq', 1, 2),
+  _Course('leq_pmn',    'Programação e Métodos Numéricos',              'PMN',   'leq', 1, 2),
+  _Course('leq_fi',     'Física I',                                     'FI',    'leq', 1, 2),
+  _Course('leq_qii',    'Química II',                                   'QII',   'leq', 1, 2),
+  _Course('leq_qoii',   'Química Orgânica II',                          'QOII',  'leq', 1, 2),
+  _Course('leq_amii',   'Análise Matemática II',                        'AMII',  'leq', 1, 2),
+
+// L.EQ — Year 2 - Semester 1
+  _Course('leq_amiii',  'Análise Matemática III',                       'AMIII', 'leq', 2, 1),
+  _Course('leq_fii',    'Física II',                                    'FII',   'leq', 2, 1),
+  _Course('leq_mf',     'Mecânica de Fluidos',                          'MF',    'leq', 2, 1),
+  _Course('leq_mia',    'Métodos Instrumentais de Análise',             'MIA',   'leq', 2, 1),
+  _Course('leq_teri',   'Termodinâmica I',                              'TERI',  'leq', 2, 1),
+
+// L.EQ — Year 2 - Semester 2
+  _Course('leq_cem',    'Ciência e Engenharia dos Materiais',           'CEM',   'leq', 2, 2),
+  _Course('leq_tc',     'Transferência de Calor',                       'TC',    'leq', 2, 2),
+  _Course('leq_cb',     'Ciências Biológicas',                          'CB',    'leq', 2, 2),
+  _Course('leq_meaeq',  'Métodos Estatísticos Aplicados à Engenharia Química', 'MEAEQ', 'leq', 2, 2),
+  _Course('leq_terii',  'Termodinâmica II',                             'TERII', 'leq', 2, 2),
+
+// L.EQ — Year 3 - Semester 1
+  _Course('leq_ou',     'Operações Unitárias',                          'OU',    'leq', 3, 1),
+  _Course('leq_eri',    'Engenharia das Reações I',                     'ERI',   'leq', 3, 1),
+  _Course('leq_psi',    'Processos de Separação I',                     'PSI',   'leq', 3, 1),
+  _Course('leq_peq',    'Projeto em Engenharia Química',                'PEQ',   'leq', 3, 1),
+  _Course('leq_tm',     'Transferência de Massa',                       'TM',    'leq', 3, 1),
+
+// L.EQ — Year 3 - Semester 2
+  _Course('leq_erii',   'Engenharia das Reações II',                    'ERII',  'leq', 3, 2),
+  _Course('leq_lft',    'Laboratórios de Fenómenos de Transporte',      'LFT',   'leq', 3, 2),
+  _Course('leq_cep',    'Ciência e Engenharia de Polímeros',            'CEP',   'leq', 3, 2),
+  _Course('leq_psii',   'Processos de Separação II',                    'PSII',  'leq', 3, 2),
+  _Course('leq_qfs',    'Química-Física das Superfícies',               'QFS',   'leq', 3, 2),
+  _Course('leq_aieq',   'Aplicações Informáticas para Engenharia Química', 'AIEQ', 'leq', 3, 2),
 ];
 
 class UploadScreen extends StatefulWidget {
