@@ -48,6 +48,7 @@ StudyMaterial _mat({
   String courseName = 'L.EIC',
   String subjectName = 'AED',
   String authorId = 'author_x',
+  String authorName = 'author_y',
 }) =>
     StudyMaterial(
       id: id,
@@ -55,10 +56,14 @@ StudyMaterial _mat({
       description: '',
       fileURL: '',
       type: MaterialType.pdf,
+      unlockCost: 5,
+      likeCount: 0,
       authorId: authorId,
+      authorName: authorName,
       courseId: courseId,
       courseName: courseName,
       subjectName: subjectName,
+      likedBy: [],
     );
 
 void main() {

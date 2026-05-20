@@ -41,7 +41,6 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
       backgroundColor: const Color(0xFFF5F5F5),
       body: Column(
         children: [
-          // Header
           Container(
             color: const Color(0xFFB22222),
             padding: const EdgeInsets.only(top: 48, left: 16, right: 16, bottom: 16),
@@ -59,7 +58,6 @@ class _UnlockedScreenState extends State<UnlockedScreen> {
                     const Text('UniVault', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
                   ],
                 ),
-                // Credit chip
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(

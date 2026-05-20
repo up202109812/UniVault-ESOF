@@ -8,11 +8,12 @@ class StudyMaterial {
   final MaterialType type;
   int unlockCost;
   int likeCount;
-  List<String> likedBy;
   final String authorId;
+  final String authorName;
   final String courseId;
   final String courseName;
   final String subjectName;
+  final List<String> likedBy;
 
   StudyMaterial({
     required this.id,
@@ -22,11 +23,12 @@ class StudyMaterial {
     required this.type,
     this.unlockCost = 1,
     this.likeCount = 0,
-    this.likedBy = const [],
     required this.authorId,
+    required this.authorName,
     required this.courseId,
     required this.courseName,
     required this.subjectName,
+    this.likedBy = const [],
   });
 
   Map<String, dynamic> toMap() {
@@ -38,11 +40,12 @@ class StudyMaterial {
       'type': type.index,
       'unlockCost': unlockCost,
       'likeCount': likeCount,
-      'likedBy': likedBy,
       'authorId': authorId,
+      'authorName': authorName,
       'courseId': courseId,
       'courseName': courseName,
       'subjectName': subjectName,
+      'likedBy': likedBy,
     };
   }
 
@@ -55,11 +58,12 @@ class StudyMaterial {
       type: MaterialType.values[map['type']],
       unlockCost: map['unlockCost'],
       likeCount: map['likeCount'] ?? 0,
-      likedBy: List<String>.from(map['likedBy'] ?? []),
       authorId: map['authorId'],
+      authorName: map['authorName'] ?? '',
       courseId: map['courseId'],
       courseName: map['courseName'] ?? '',
       subjectName: map['subjectName'] ?? '',
+      likedBy: List<String>.from(map['likedBy'] ?? []),
     );
   }
 }

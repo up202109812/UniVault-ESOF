@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'register.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onLoginSuccess;
@@ -14,7 +15,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   bool _isLoading = false;
-  bool _isRegistering = false;
   bool _isLinking = false;
 
   User? get _currentUser => FirebaseAuth.instance.currentUser;
@@ -46,39 +46,6 @@ class _LoginScreenState extends State<LoginScreen> {
       _showSnack('Erro: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _handleRegister() async {
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-
-    if (email.isEmpty || password.isEmpty) {
-      _showSnack('Preenche email e password');
-      return;
-    }
-    if (password.length < 6) {
-      _showSnack('A password deve ter pelo menos 6 caracteres');
-      return;
-    }
-
-    setState(() => _isRegistering = true);
-    try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      widget.onLoginSuccess?.call();
-    } on FirebaseAuthException catch (e) {
-      String msg = 'Erro de registo';
-      if (e.code == 'email-already-in-use') msg = 'Email já registado';
-      else if (e.code == 'weak-password') msg = 'Password demasiado fraca';
-      else if (e.code == 'invalid-email') msg = 'Email inválido';
-      _showSnack(msg);
-    } catch (e) {
-      _showSnack('Erro: $e');
-    } finally {
-      if (mounted) setState(() => _isRegistering = false);
     }
   }
 
@@ -170,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: (_isLoading || _isRegistering || _isLinking) ? null : _handleLogin,
+                    onPressed: (_isLoading || _isLinking) ? null : _handleLogin,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFB71C1C),
                     ),
@@ -183,14 +150,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton(
-                    onPressed: (_isLoading || _isRegistering || _isLinking) ? null : _handleRegister,
+                    onPressed: (_isLoading || _isLinking)
+                        ? null
+                        : () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                      );
+                    },
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFB71C1C),
                       side: const BorderSide(color: Color(0xFFB71C1C)),
                     ),
-                    child: _isRegistering
-                        ? const CircularProgressIndicator()
-                        : const Text("Registar nova conta"),
+                    child: const Text("Registar nova conta"),
                   ),
                 ),
                 if (_hasAnonymous) ...[
@@ -198,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      onPressed: (_isLoading || _isRegistering || _isLinking) ? null : _handleLinkAccount,
+                      onPressed: (_isLoading || _isLinking) ? null : _handleLinkAccount,
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.orange,
                         side: const BorderSide(color: Colors.orange),
