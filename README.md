@@ -248,6 +248,16 @@ We may also add new user stories of some features that we want to implement but 
 
 ## Sprint 3
 
+### Scrumboard
+### Start
+<img width="1479" height="748" alt="Captura de ecrã 2026-05-22 144316" src="https://github.com/user-attachments/assets/21fa3129-1aa6-4753-b3c9-a49884bbf8be" />
+
+### End 
+
+### Review: end of sprint 3
+
+### Retropective of Sprint 3
+
 ## Final Release
 
 ### Use of Artificial Intelligence
