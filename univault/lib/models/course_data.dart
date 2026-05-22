@@ -15,4 +15,6 @@ const List<CourseData> availableDegrees = [
   CourseData('lemat', 'L.EMat — Eng. de Materiais', 'L.EMat'),
   CourseData('legi', 'L.EGI — Eng. e Gestão Industrial', 'L.EGI'),
   CourseData('leea', 'L.EEA — Eng. Aeroespacial', 'L.EEA'),
+  CourseData('lea', 'L.EA — Eng. do Ambiente', 'L.EA'),
+  CourseData('lemg', 'L.EMG — Eng. de Minas e Geo-Ambiente', 'L.EMG'),
 ];
