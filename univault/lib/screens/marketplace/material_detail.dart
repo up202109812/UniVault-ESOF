@@ -40,15 +40,29 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
 
   String? _localPdfPath;
   bool _isPdfLoading = false;
-  bool _isPdf = false;
+
+  // Derived type helpers
+  bool get _isPdf =>
+      widget.material.type.name == 'pdf' ||
+          widget.material.fileURL.toLowerCase().contains('.pdf');
+
+  bool get _isDocx =>
+      widget.material.type.name == 'docx' ||
+          widget.material.fileURL.toLowerCase().contains('.docx');
+
+  bool get _isSlides =>
+      widget.material.type.name == 'slides' ||
+          widget.material.fileURL.toLowerCase().contains('.pptx');
+
+  /// Google Docs Viewer URL — works for DOCX and PPTX stored on Firebase Storage.
+  String get _googleDocsViewerUrl =>
+      'https://docs.google.com/viewer?url=${Uri.encodeComponent(widget.material.fileURL)}&embedded=true';
 
   @override
   void initState() {
     super.initState();
     likeCount = widget.material.likeCount;
     isLiked = widget.material.likedBy.contains(widget.currentUserId);
-    _isPdf = widget.material.fileURL.toLowerCase().contains('.pdf') ||
-        widget.material.type.name == 'pdf';
     _checkIfAlreadyUnlocked();
   }
 
@@ -104,7 +118,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       setState(() => unlocked = widget.alreadyUnlocked);
     } finally {
       setState(() => _isChecking = false);
-      if (_isPdf) _downloadPdf();
+      if (_isPdf) _downloadPdf(); // only PDFs need local download for flutter_pdfview
     }
   }
 
@@ -213,13 +227,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top bar
+            // ── Top bar ────────────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               color: Colors.grey.shade50,
               child: Row(
                 children: [
-                  const Icon(Icons.description_outlined, size: 16, color: Colors.grey),
+                  Icon(_typeIcon, size: 16, color: Colors.grey),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -237,48 +251,16 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
               ),
             ),
 
-            // PDF preview area
+            // ── Preview area (340 px tall) ─────────────────────────────────
             SizedBox(
               height: 340,
               child: Stack(
                 children: [
-                  // PDF viewer or loading state
-                  if (_isPdfLoading || _localPdfPath == null)
-                    Container(
-                      color: Colors.grey.shade100,
-                      child: Center(
-                        child: _isPdfLoading
-                            ? const CircularProgressIndicator(color: Color(0xFFB22222))
-                            : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.insert_drive_file_outlined, size: 48, color: Colors.grey.shade400),
-                                  const SizedBox(height: 8),
-                                  Text('Pré-visualização não disponível',
-                                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
-                                ],
-                              ),
-                      ),
-                    )
+                  // Content: PDF viewer or non-PDF placeholder
+                  if (_isPdf)
+                    _buildPdfPreview()
                   else
-                    PDFView(
-                      filePath: _localPdfPath!,
-                      enableSwipe: unlocked,
-                      swipeHorizontal: false,
-                      autoSpacing: false,
-                      pageFling: false,
-                      pageSnap: false,
-                      defaultPage: 0,
-                      fitPolicy: FitPolicy.WIDTH,
-                      preventLinkNavigation: true,
-                      onPageChanged: unlocked ? null : (page, total) {
-                        // Force back to page 0 when locked
-                        if (page != null && page > 0) {
-                          // PDFView doesn't expose a controller easily,
-                          // so we rebuild to reset — handled by key
-                        }
-                      },
-                    ),
+                    _buildNonPdfPreview(),
 
                   // Gradient fade overlay when locked
                   if (!unlocked)
@@ -301,7 +283,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       ),
                     ),
 
-                  // Lock overlay message when locked
+                  // Lock message when locked
                   if (!unlocked)
                     Positioned(
                       bottom: 12,
@@ -336,6 +318,166 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         ),
       ),
     );
+  }
+
+  // ── PDF inline preview (flutter_pdfview) ─────────────────────────────────
+
+  Widget _buildPdfPreview() {
+    if (_isPdfLoading || _localPdfPath == null) {
+      return Container(
+        color: Colors.grey.shade100,
+        child: Center(
+          child: _isPdfLoading
+              ? const CircularProgressIndicator(color: Color(0xFFB22222))
+              : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.picture_as_pdf_outlined, size: 48, color: Colors.grey.shade400),
+              const SizedBox(height: 8),
+              Text('A carregar pré-visualização...',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+            ],
+          ),
+        ),
+      );
+    }
+    return PDFView(
+      filePath: _localPdfPath!,
+      enableSwipe: unlocked,
+      swipeHorizontal: false,
+      autoSpacing: false,
+      pageFling: false,
+      pageSnap: false,
+      defaultPage: 0,
+      fitPolicy: FitPolicy.WIDTH,
+      preventLinkNavigation: true,
+    );
+  }
+
+  // ── Non-PDF preview: styled card for DOCX / PPTX ────────────────────────
+  //
+  // Native rendering of Word/PowerPoint files is not supported on Flutter
+  // without a native plugin. We show a polished placeholder with file info
+  // and — when unlocked — a button to open via Google Docs Viewer in the
+  // system browser, which renders both DOCX and PPTX correctly.
+
+  Widget _buildNonPdfPreview() {
+    final isDocx = _isDocx;
+    final Color accentColor = isDocx ? const Color(0xFF1565C0) : const Color(0xFFE65100);
+    final Color bgColor = isDocx
+        ? const Color(0xFFE3F2FD)
+        : const Color(0xFFFFF3E0);
+    final IconData fileIcon = isDocx
+        ? Icons.description_outlined
+        : Icons.slideshow_outlined;
+    final String typeLabel = isDocx ? 'Word Document' : 'PowerPoint Slides';
+    final String typeTag = isDocx ? 'DOCX' : 'PPTX';
+
+    return Container(
+      color: Colors.grey.shade50,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // File type badge
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withOpacity(0.15),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(fileIcon, size: 52, color: accentColor),
+            ),
+            const SizedBox(height: 16),
+
+            // Type tag pill
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: accentColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                typeTag,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            Text(
+              typeLabel,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                unlocked
+                    ? 'Usa o botão abaixo para abrir\no ficheiro no Google Docs'
+                    : 'Desbloqueia para aceder ao ficheiro completo',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
+              ),
+            ),
+
+            // Quick-open button when already unlocked (inside preview area)
+            if (unlocked) ...[
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: _openWithGoogleDocs,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accentColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.open_in_browser, size: 18),
+                label: const Text('Abrir no Google Docs'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  IconData get _typeIcon {
+    if (_isPdf) return Icons.picture_as_pdf_outlined;
+    if (_isDocx) return Icons.description_outlined;
+    if (_isSlides) return Icons.slideshow_outlined;
+    return Icons.insert_drive_file_outlined;
+  }
+
+  Future<void> _openWithGoogleDocs() async {
+    final uri = Uri.parse(_googleDocsViewerUrl);
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível abrir o ficheiro.')),
+        );
+      }
+    }
   }
 
   Widget _infoCard() {
