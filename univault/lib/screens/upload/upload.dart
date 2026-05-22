@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
 import '../../services/firestore.dart';
+import '../../services/storage.dart';
 
 class _Degree {
   final String id;
@@ -616,8 +617,10 @@ class _UploadScreenState extends State<UploadScreen> {
         authorName = user?.email?.split('@').first ?? 'Anónimo';
       }
 
-      // TODO: implementar upload para Firebase Storage e obter downloadUrl
-      const downloadUrl = '';
+      final downloadUrl = await StorageService.uploadMaterialFile(
+        platformFile: _pickedFile!,
+        userId: widget.userId,
+      );
 
       final material = StudyMaterial(
         id: 'mat_${DateTime.now().millisecondsSinceEpoch}',

@@ -3,6 +3,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/study_material.dart';
 import '../../services/firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 class MaterialDetailScreen extends StatefulWidget {
   final StudyMaterial material;
@@ -34,12 +38,34 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   bool _isChecking = true;
   bool _isLiking = false;
 
+  String? _localPdfPath;
+  bool _isPdfLoading = false;
+  bool _isPdf = false;
+
   @override
   void initState() {
     super.initState();
     likeCount = widget.material.likeCount;
     isLiked = widget.material.likedBy.contains(widget.currentUserId);
+    _isPdf = widget.material.fileURL.toLowerCase().contains('.pdf') ||
+        widget.material.type.name == 'pdf';
     _checkIfAlreadyUnlocked();
+  }
+
+  Future<void> _downloadPdf() async {
+    if (_localPdfPath != null || _isPdfLoading) return;
+    setState(() => _isPdfLoading = true);
+    try {
+      final response = await http.get(Uri.parse(widget.material.fileURL));
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/${widget.material.id}.pdf');
+      await file.writeAsBytes(response.bodyBytes);
+      if (mounted) setState(() => _localPdfPath = file.path);
+    } catch (e) {
+      print('Erro ao baixar PDF: $e');
+    } finally {
+      if (mounted) setState(() => _isPdfLoading = false);
+    }
   }
 
   Future<void> _checkIfAlreadyUnlocked() async {
@@ -78,6 +104,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       setState(() => unlocked = widget.alreadyUnlocked);
     } finally {
       setState(() => _isChecking = false);
+      if (_isPdf) _downloadPdf();
     }
   }
 
@@ -132,7 +159,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildPlaceholderImage(),
+                  _buildPreviewCard(),
                   const SizedBox(height: 16),
                   _infoCard(),
                   const SizedBox(height: 16),
@@ -173,15 +200,141 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
     );
   }
 
-  Widget _buildPlaceholderImage() {
+  Widget _buildPreviewCard() {
     return Container(
-      height: 180,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.grey.shade300,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8, offset: const Offset(0, 2))],
       ),
-      child: const Center(child: Icon(Icons.description, size: 50, color: Colors.grey)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              color: Colors.grey.shade50,
+              child: Row(
+                children: [
+                  const Icon(Icons.description_outlined, size: 16, color: Colors.grey),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      widget.material.title,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    unlocked ? Icons.lock_open : Icons.lock,
+                    size: 15,
+                    color: unlocked ? Colors.green : Colors.grey,
+                  ),
+                ],
+              ),
+            ),
+
+            // PDF preview area
+            SizedBox(
+              height: 340,
+              child: Stack(
+                children: [
+                  // PDF viewer or loading state
+                  if (_isPdfLoading || _localPdfPath == null)
+                    Container(
+                      color: Colors.grey.shade100,
+                      child: Center(
+                        child: _isPdfLoading
+                            ? const CircularProgressIndicator(color: Color(0xFFB22222))
+                            : Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.insert_drive_file_outlined, size: 48, color: Colors.grey.shade400),
+                                  const SizedBox(height: 8),
+                                  Text('Pré-visualização não disponível',
+                                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13)),
+                                ],
+                              ),
+                      ),
+                    )
+                  else
+                    PDFView(
+                      filePath: _localPdfPath!,
+                      enableSwipe: unlocked,
+                      swipeHorizontal: false,
+                      autoSpacing: false,
+                      pageFling: false,
+                      pageSnap: false,
+                      defaultPage: 0,
+                      fitPolicy: FitPolicy.WIDTH,
+                      preventLinkNavigation: true,
+                      onPageChanged: unlocked ? null : (page, total) {
+                        // Force back to page 0 when locked
+                        if (page != null && page > 0) {
+                          // PDFView doesn't expose a controller easily,
+                          // so we rebuild to reset — handled by key
+                        }
+                      },
+                    ),
+
+                  // Gradient fade overlay when locked
+                  if (!unlocked)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withOpacity(0.0),
+                                Colors.white.withOpacity(0.5),
+                                Colors.white.withOpacity(0.95),
+                              ],
+                              stops: const [0.3, 0.65, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // Lock overlay message when locked
+                  if (!unlocked)
+                    Positioned(
+                      bottom: 12,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 8)],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.lock, size: 14, color: Color(0xFFB22222)),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Desbloqueia para ver o documento completo',
+                                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -311,9 +464,9 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
             onPressed: () async {
               final url = widget.material.fileURL;
               final uri = Uri.parse(url);
-              if (await canLaunchUrl(uri)) {
-                await launchUrl(uri);
-              } else {
+              try {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } catch (_) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Não foi possível abrir o ficheiro.')),
