@@ -12,7 +12,7 @@ void main() {
       'description': 'Resumo completo de AED',
       'fileURL': 'https://example.com/file.pdf',
       'type': 0, // MaterialType.pdf
-      'unlockCost': 5,
+      'unlockCost': 1,
       'likeCount': 3,
       'likedBy': ['user_a', 'user_b', 'user_c'],
       'authorId': 'author_001',
@@ -26,7 +26,7 @@ void main() {
       expect(m.id, 'mat_001');
       expect(m.title, 'Resumo AED');
       expect(m.type, MaterialType.pdf);
-      expect(m.unlockCost, 5);
+      expect(m.unlockCost, 1);
       expect(m.likeCount, 3);
       expect(m.likedBy, ['user_a', 'user_b', 'user_c']);
       expect(m.authorId, 'author_001');
@@ -59,7 +59,7 @@ void main() {
         'description': '',
         'fileURL': '',
         'type': 1,
-        'unlockCost': 5,
+        'unlockCost': 1,
         'likeCount': null,   // missing — should default to 0
         'likedBy': null,     // missing — should default to []
         'authorId': 'u1',
