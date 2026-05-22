@@ -166,7 +166,7 @@ class _FakeAppState extends State<_FakeApp> {
                       author: widget.userId);
                   setState(() {
                     _materials.add(newMat);
-                    _credits += 5;
+                    _credits += 1;
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -333,13 +333,13 @@ void main() {
       await tester.tap(find.byIcon(Icons.person));
       await tester.pump();
       // 10 - 5 = 5
-      expect(find.text('5'), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
     });
 
     testWidgets('US-9: User with insufficient credits cannot unlock',
         (tester) async {
-      await tester.pumpWidget(boot(credits: 3));
-      await tester.tap(find.byKey(const Key('card_m1'))); // costs 5
+      await tester.pumpWidget(boot(credits: 0));
+      await tester.tap(find.byKey(const Key('card_m1'))); // costs 1
       await tester.pump();
       expect(find.text('Créditos insuficientes!'), findsOneWidget);
       expect(find.byKey(const Key('card_m1')), findsOneWidget);
@@ -349,7 +349,7 @@ void main() {
   // ── UAT-4: Share (Upload) content ─────────────────────────────────────────
 
   group('UAT — Share content feature', () {
-    testWidgets('US-10: Uploading adds 5 credits to user balance',
+    testWidgets('US-10: Uploading adds 1 credits to user balance',
         (tester) async {
       await tester.pumpWidget(boot(credits: 5));
       await tester.tap(find.byIcon(Icons.upload_file));
@@ -358,7 +358,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(Icons.person));
       await tester.pump();
-      expect(find.text('10'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget);
     });
 
     testWidgets('US-11: Uploaded material appears in "Os meus resumos"',
