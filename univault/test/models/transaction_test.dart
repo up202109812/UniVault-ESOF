@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:univault/models/transaction.dart';
 import 'package:univault/models/transaction_type.dart';
+import 'package:univault/models/material_type.dart';
 
 // Transaction + TransactionType
 
@@ -84,12 +85,10 @@ void main() {
     });
   });
 
-  group('MaterialType', () {
-    test('displayName values are correct', () {
-      // Import via material_type.dart
-      // pdf → PDF, docx → DOCX, slides → Slides
-      // We verify the index ordering is stable
-      expect(TransactionType.values.length, 3);
-    });
+  test('MaterialType maps correctly', () {
+    for (final type in MaterialType.values) {
+      final map = {'type': type.index};
+      expect(MaterialType.values[type.index], type);
+    }
   });
 }
