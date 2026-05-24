@@ -332,7 +332,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(Icons.person));
       await tester.pump();
-      // 10 - 5 = 5
+      // 10 - 1 = 9
       expect(find.text('9'), findsOneWidget);
     });
 

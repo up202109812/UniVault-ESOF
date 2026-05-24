@@ -32,7 +32,7 @@ void main() {
     });
 
     test('throws when balance is insufficient', () {
-      expect(() => applyUnlock(0, 1), throwsException);
+      expect(() => applyUnlock(0, 1), throwsException); 
     });
 
     test('zero cost deducts nothing', () {
