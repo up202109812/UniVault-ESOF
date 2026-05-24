@@ -11,6 +11,9 @@ jobs:
   analyze:
     name: Flutter Analyze
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: univault
 
     steps:
       - name: Checkout code
