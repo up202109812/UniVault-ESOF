@@ -254,9 +254,31 @@ We may also add new user stories of some features that we want to implement but 
 
 ### End 
 
-### Review: end of sprint 3
+### Review: End of Sprint 3
 
-### Retropective of Sprint 3
+During Sprint 3, we implemented several new features and improvements that made the application more complete and closer to the final product.
+
+#### New Features
+- Opening study materials – Initial implementation of the functionality to open uploaded summaries/files.
+- Preview of study materials – Users can now preview summaries before unlocking them.
+- Register screen – Creation of the registration page with email, name, password, and password confirmation fields.
+- Credit reward system – Users can now earn credits after every 5 purchases of their content made in the app.
+
+#### Corrections and Improvements
+- Filter improvements – Added and completed more subjects and courses in the filtering system.
+- Register/Login validation – Authentication was improved so that only institutional emails in the format up123456@up.pt are accepted.
+- Profile updates – Updated the profile section to correctly display the new user name field.
+- Author correction – Study materials now correctly display the author’s name instead of incorrect or placeholder information. 
+
+### Retrospective of Sprint 3
+
+Sprint 3 represented the final stage of development of the project. During this sprint, we successfully implemented all the features planned for the final release and improved several existing functionalities to provide a more complete and stable user experience.
+
+The team implemented important functionalities such as opening study materials, previewing summaries before unlocking them, a complete register system, and a credit reward mechanism that grants users credits after every 5 purchases. In addition, several corrections were made to the filtering system, authentication validation, profile information, and author identification in uploaded materials.
+
+At the end of this sprint, the application achieved the objectives initially defined for the project. The platform is now fully functional and behaves according to the expected final version of UniVault.
+
+The work throughout the sprint was well distributed among team members, allowing the project to progress consistently and efficiently. Overall, Sprint 3 concluded the development process successfully, resulting in a stable final product ready for delivery.
 
 ## Final Release
 
