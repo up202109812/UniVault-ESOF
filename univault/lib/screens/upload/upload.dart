@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;

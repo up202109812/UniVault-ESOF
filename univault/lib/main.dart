@@ -101,8 +101,7 @@ class _RootScreenState extends State<RootScreen> {
     try {
       final balance = await FirestoreService.getStudentCredits(widget.userId);
       setState(() => credits = balance);
-    } catch (e) {
-      print('Erro ao carregar créditos: $e');
+    } catch (_) {
       setState(() => credits = 5);
     }
   }
@@ -111,8 +110,7 @@ class _RootScreenState extends State<RootScreen> {
     setState(() => credits = newCredits);
   }
 
-  void _refreshAll() async {
-    print('🔄 _refreshAll chamado');
+  Future<void> _refreshAll() async {
     _marketplaceKey.currentState?.refresh();
     setState(() {
       _profileKeyValue++;
