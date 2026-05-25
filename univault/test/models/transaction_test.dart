@@ -87,6 +87,7 @@ void main() {
 
   test('MaterialType maps correctly', () {
     for (final type in MaterialType.values) {
+      final map = {'type': type.index};
       expect(MaterialType.values[type.index], type);
     }
   });
