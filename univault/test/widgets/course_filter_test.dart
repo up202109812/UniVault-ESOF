@@ -39,12 +39,10 @@ void main() {
 
     testWidgets('selecting a course calls onFilterChanged with that course', (tester) async {
       String? capturedCourse;
-      String? capturedSubject;
 
       await tester.pumpWidget(wrap(
         onFilterChanged: (c, s) {
           capturedCourse = c;
-          capturedSubject = s;
         },
       ));
 

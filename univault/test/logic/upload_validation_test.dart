@@ -16,10 +16,11 @@ class _Course {
   final String degreeId;
   const _Course(this.id, this.name, this.degreeId);
 }
-
 String? validateUploadForm({
   required String title,
+  // ignore: library_private_types_in_public_api
   required _Degree? degree,
+  // ignore: library_private_types_in_public_api
   required _Course? course,
   required bool hasFile,
 }) {
