@@ -15,7 +15,7 @@ class _FakeAppState extends State<_FakeApp> {
   late int _credits;
   final TextEditingController _searchCtrl = TextEditingController();
   final _notes = [
-    {'id': 'n1', 'title': 'Programação - Arrays', 'cost': 5},
+    {'id': 'n1', 'title': 'Programação - Arrays', 'cost': 1},
   ];
   String _query = '';
 
@@ -131,7 +131,7 @@ void main() {
     // "Unlock" button is the trailing button on the note card.
     await tester.tap(find.byKey(const Key('openNoteButton')));
     await tester.pumpAndSettle();
-    // Credits should now be 15 (20 - 5)
-    expect(find.text('Credits: 15'), findsOneWidget);
+    // Credits should now be 19 (20 - 1)
+    expect(find.text('Credits: 19'), findsOneWidget);
   });
 }
