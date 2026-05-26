@@ -68,7 +68,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await FirestoreService.getStudentCredits(user.uid);
 
       await user.reload();
-      print('DEBUG: Utilizador criado - email: ${user.email}, displayName: ${user.displayName}');
+      debugPrint('DEBUG: Utilizador criado - email: ${user.email}, displayName: ${user.displayName}');
 
       if (mounted) {
         _showSnack('Conta criada com sucesso!', isError: false);

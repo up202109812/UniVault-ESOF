@@ -62,7 +62,7 @@ class FirestoreService {
       }
 
       // Create new course
-      final newId = 'course_\${DateTime.now().millisecondsSinceEpoch}';
+      const newId = 'course_\${DateTime.now().millisecondsSinceEpoch}';
       final courseData = {
         'id': newId,
         'name': name,
@@ -195,7 +195,7 @@ class FirestoreService {
       await spendCredits(studentId, cost);
 
       // Create transactions
-      final transactionId =
+      const transactionId =
           'tx_\${DateTime.now().millisecondsSinceEpoch}_\$studentId';
 
       await _firestore.collection('transactions').doc(transactionId).set({
