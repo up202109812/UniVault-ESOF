@@ -51,9 +51,9 @@ void main() {
         studentId: 's1',
         materialId: null,
       );
-      final map = tx.toMap();
-      expect(map['materialId'], isNull);
-      final restored = Transaction.fromMap(map);
+      final roundTripMap = tx.toMap();
+      expect(roundTripMap['materialId'], isNull);
+      final restored = Transaction.fromMap(roundTripMap);
       expect(restored.materialId, isNull);
     });
 
@@ -87,7 +87,6 @@ void main() {
 
   test('MaterialType maps correctly', () {
     for (final type in MaterialType.values) {
-      final map = {'type': type.index};
       expect(MaterialType.values[type.index], type);
     }
   });

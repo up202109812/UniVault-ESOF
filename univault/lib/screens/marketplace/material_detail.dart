@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/study_material.dart';
 import '../../services/firestore.dart';
@@ -76,7 +77,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       await file.writeAsBytes(response.bodyBytes);
       if (mounted) setState(() => _localPdfPath = file.path);
     } catch (e) {
-      print('Erro ao baixar PDF: $e');
+      debugPrint('Erro ao baixar PDF: $e');
     } finally {
       if (mounted) setState(() => _isPdfLoading = false);
     }
@@ -114,7 +115,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         setState(() => unlocked = widget.alreadyUnlocked);
       }
     } catch (e) {
-      print('Erro ao verificar desbloqueio: $e');
+      debugPrint('Erro ao verificar desbloqueio: $e');
       setState(() => unlocked = widget.alreadyUnlocked);
     } finally {
       setState(() => _isChecking = false);
@@ -139,10 +140,12 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
         cost: widget.material.unlockCost,
       );
       widget.onUnlock();
-      if (mounted) setState(() => unlocked = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Material desbloqueado com sucesso!'), backgroundColor: Colors.green),
-      );
+      if (mounted) {
+        setState(() => unlocked = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Material desbloqueado com sucesso!'), backgroundColor: Colors.green),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -529,9 +532,11 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
                       }
                     });
                   } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Erro ao atualizar like: $e')),
-                    );
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Erro ao atualizar like: $e')),
+                      );
+                    }
                   } finally {
                     setState(() => _isLiking = false);
                   }

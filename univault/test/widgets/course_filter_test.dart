@@ -58,6 +58,7 @@ void main() {
     });
 
     testWidgets('selecting course resets subject to null', (tester) async {
+      // ignore: unused_local_variable
       String? capturedSubject = 'AED'; // pre-set
 
       await tester.pumpWidget(wrap(

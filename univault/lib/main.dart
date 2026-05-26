@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
@@ -102,7 +103,7 @@ class _RootScreenState extends State<RootScreen> {
       final balance = await FirestoreService.getStudentCredits(widget.userId);
       setState(() => credits = balance);
     } catch (e) {
-      print('Erro ao carregar créditos: $e');
+      debugPrint('Erro ao carregar créditos: $e');
       setState(() => credits = 5);
     }
   }
@@ -112,7 +113,7 @@ class _RootScreenState extends State<RootScreen> {
   }
 
   void _refreshAll() async {
-    print('🔄 _refreshAll chamado');
+    debugPrint('🔄 _refreshAll chamado');
     _marketplaceKey.currentState?.refresh();
     setState(() {
       _profileKeyValue++;

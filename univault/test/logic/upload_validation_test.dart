@@ -4,24 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 // ── Replicated validation (mirrors _upload() guards) ─────────────────────────
 
-class _Degree {
+class Degree {
   final String id;
   final String name;
-  const _Degree(this.id, this.name);
+  const Degree(this.id, this.name);
 }
 
-class _Course {
+class Course {
   final String id;
   final String name;
   final String degreeId;
-  const _Course(this.id, this.name, this.degreeId);
+  const Course(this.id, this.name, this.degreeId);
 }
+
 String? validateUploadForm({
   required String title,
-  // ignore: library_private_types_in_public_api
-  required _Degree? degree,
-  // ignore: library_private_types_in_public_api
-  required _Course? course,
+  required Degree? degree,
+  required Course? course,
   required bool hasFile,
 }) {
   if (title.isEmpty) return 'Adiciona um título.';
@@ -32,8 +31,8 @@ String? validateUploadForm({
 }
 
 void main() {
-  const validDegree = _Degree('leic', 'L.EIC');
-  const validCourse = _Course('leic_aed', 'AED', 'leic');
+  const validDegree = Degree('leic', 'L.EIC');
+  const validCourse = Course('leic_aed', 'AED', 'leic');
 
   group('validateUploadForm', () {
     test('all fields valid returns null', () {
