@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/study_material.dart';
 
@@ -12,7 +13,7 @@ class FirestoreService {
         return StudyMaterial.fromMap(doc.data());
       }).toList();
     } catch (e) {
-      print('Erro ao buscar materiais: $e');
+      debugPrint('Erro ao buscar materiais: $e');
       return [];
     }
   }
@@ -34,7 +35,7 @@ class FirestoreService {
           .get();
       return snapshot.docs.map((doc) => StudyMaterial.fromMap(doc.data())).toList();
     } catch (e) {
-      print('Erro ao buscar materiais do autor: $e');
+      debugPrint('Erro ao buscar materiais do autor: $e');
       return [];
     }
   }
@@ -61,7 +62,7 @@ class FirestoreService {
       }
 
       // Create new course
-      final newId = 'course_${DateTime.now().millisecondsSinceEpoch}';
+      final newId = 'course_\${DateTime.now().millisecondsSinceEpoch}';
       final courseData = {
         'id': newId,
         'name': name,
@@ -73,7 +74,7 @@ class FirestoreService {
       await _firestore.collection('courses').doc(newId).set(courseData);
       return newId;
     } catch (e) {
-      print('Erro em findOrCreateCourse: $e');
+      debugPrint('Erro em findOrCreateCourse: $e');
       rethrow;
     }
   }
@@ -94,7 +95,7 @@ class FirestoreService {
         return 5;
       }
     } catch (e) {
-      print('Erro ao obter créditos: $e');
+      debugPrint('Erro ao obter créditos: $e');
       return 0;
     }
   }
@@ -116,7 +117,7 @@ class FirestoreService {
         }, SetOptions(merge: true));
       });
     } catch (e) {
-      print('Erro ao adicionar créditos: $e');
+      debugPrint('Erro ao adicionar créditos: $e');
       rethrow;
     }
   }
@@ -137,7 +138,7 @@ class FirestoreService {
         transaction.update(studentRef, {'creditBalance': currentBalance - amount});
       });
     } catch (e) {
-      print('Erro ao gastar créditos: $e');
+      debugPrint('Erro ao gastar créditos: $e');
       rethrow;
     }
   }
@@ -169,7 +170,7 @@ class FirestoreService {
           .map((doc) => StudyMaterial.fromMap(doc.data()))
           .toList();
     } catch (e) {
-      print('Erro ao buscar materiais desbloqueados: $e');
+      debugPrint('Erro ao buscar materiais desbloqueados: $e');
       return [];
     }
   }
@@ -195,7 +196,7 @@ class FirestoreService {
 
       // Create transactions
       final transactionId =
-          'tx_${DateTime.now().millisecondsSinceEpoch}_${studentId}';
+          'tx_\${DateTime.now().millisecondsSinceEpoch}_\$studentId';
 
       await _firestore.collection('transactions').doc(transactionId).set({
         'id': transactionId,
@@ -220,7 +221,7 @@ class FirestoreService {
         await addCredits(authorId, 1);
       }
     } catch (e) {
-      print('Erro ao registrar desbloqueio: $e');
+      debugPrint('Erro ao registrar desbloqueio: $e');
       rethrow;
     }
   }
@@ -234,7 +235,7 @@ class FirestoreService {
           .get();
       return transactions.docs.map((doc) => doc['materialId'] as String).toSet();
     } catch (e) {
-      print('Erro ao buscar unlockedMaterialIds: $e');
+      debugPrint('Erro ao buscar unlockedMaterialIds: $e');
       return <String>{};
     }
   }
@@ -285,7 +286,7 @@ class FirestoreService {
             : FieldValue.arrayUnion([userId]),
       });
     } catch (e) {
-      print('Erro ao atualizar like: $e');
+      debugPrint('Erro ao atualizar like: $e');
       rethrow;
     }
   }

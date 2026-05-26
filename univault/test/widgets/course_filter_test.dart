@@ -39,12 +39,10 @@ void main() {
 
     testWidgets('selecting a course calls onFilterChanged with that course', (tester) async {
       String? capturedCourse;
-      String? capturedSubject;
 
       await tester.pumpWidget(wrap(
         onFilterChanged: (c, s) {
           capturedCourse = c;
-          capturedSubject = s;
         },
       ));
 
@@ -60,6 +58,7 @@ void main() {
     });
 
     testWidgets('selecting course resets subject to null', (tester) async {
+      // ignore: unused_local_variable
       String? capturedSubject = 'AED'; // pre-set
 
       await tester.pumpWidget(wrap(

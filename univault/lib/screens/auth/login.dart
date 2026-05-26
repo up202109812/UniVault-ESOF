@@ -38,9 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
       widget.onLoginSuccess?.call();
     } on FirebaseAuthException catch (e) {
       String msg = 'Erro de login';
-      if (e.code == 'user-not-found') msg = 'Utilizador não encontrado';
-      else if (e.code == 'wrong-password') msg = 'Password errada';
-      else if (e.code == 'invalid-email') msg = 'Email inválido';
+      if (e.code == 'user-not-found') { msg = 'Utilizador não encontrado'; }
+      else if (e.code == 'wrong-password') { msg = 'Password errada'; }
+      else if (e.code == 'invalid-email') { msg = 'Email inválido'; }
       _showSnack(msg);
     } catch (e) {
       _showSnack('Erro: $e');
@@ -75,9 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
       widget.onLoginSuccess?.call();
     } on FirebaseAuthException catch (e) {
       String msg = 'Erro ao converter';
-      if (e.code == 'email-already-in-use') msg = 'Email já está noutra conta';
-      else if (e.code == 'credential-already-in-use') msg = 'Email já associado a outra conta';
-      else msg = 'Erro: ${e.message}';
+      if (e.code == 'email-already-in-use') { msg = 'Email já está noutra conta'; }
+      else if (e.code == 'credential-already-in-use') { msg = 'Email já associado a outra conta'; }
+      else { msg = 'Erro: ${e.message}'; }
       _showSnack(msg);
     } catch (e) {
       _showSnack('Erro: $e');

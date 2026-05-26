@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/study_material.dart';
 import '../../models/material_type.dart' as mt;
@@ -655,8 +654,8 @@ class _UploadScreenState extends State<UploadScreen> {
         widget.onUploadSuccess?.call();
       }
     } catch (e, stack) {
-      print('UPLOAD ERROR: $e');
-      print('STACK: $stack');
+      debugPrint('UPLOAD ERROR: $e');
+      debugPrint('STACK: $stack');
       if (mounted) _snack('Erro: $e', color: Colors.red);
     } finally {
       if (mounted) setState(() => _isUploading = false);
@@ -743,7 +742,7 @@ class _UploadScreenState extends State<UploadScreen> {
                               icon: Icons.calendar_today_outlined,
                               value: _selectedYear,
                               items: _availableYears,
-                              itemLabel: (y) => '${y}º ano',
+                              itemLabel: (y) => '$yº ano',
                               onChanged: (y) => setState(() {
                                 _selectedYear     = y;
                                 _selectedSemester = null;
@@ -759,7 +758,7 @@ class _UploadScreenState extends State<UploadScreen> {
                               icon: Icons.access_time_outlined,
                               value: _selectedSemester,
                               items: _availableSemesters,
-                              itemLabel: (s) => '${s}º sem.',
+                              itemLabel: (s) => '$sº sem.',
                               onChanged: (s) => setState(() {
                                 _selectedSemester = s;
                                 _selectedCourse   = null;
