@@ -32,5 +32,13 @@ jobs:
       - name: Analyze code (lint + type checks)
         run: flutter analyze --fatal-warnings
 
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed .
+      - name: Format code
+        run: dart format .
+
+      - name: Check for formatting changes
+        run: |
+          if ! git diff --exit-code; then
+            echo ""
+            echo "Dart formatter changed files. Run 'dart format .' locally with Flutter 3.22.0 and commit the result."
+            exit 1
+          fi
