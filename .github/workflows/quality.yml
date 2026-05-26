@@ -39,6 +39,6 @@ jobs:
         run: |
           if ! git diff --exit-code; then
             echo ""
-            echo "❌ Dart formatter changed files. Run 'dart format .' locally with Flutter 3.22.0 and commit the result."
+            echo "Dart formatter changed files. Run 'dart format .' locally with Flutter 3.22.0 and commit the result."
             exit 1
-          fi  
+          fi
