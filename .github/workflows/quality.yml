@@ -42,3 +42,20 @@ jobs:
             echo "Dart formatter changed files. Run 'dart format .' locally with Flutter 3.22.0 and commit the result."
             exit 1
           fi
+
+      - name: Check for trailing newlines
+        run: |
+          MISSING_NEWLINE=false
+          # Find all files tracked by Git
+          git ls-files | while read -r file; do
+            if [ -f "$file" ]; then # Ensure it's a regular file
+              # Check if the file ends with a newline character
+              if [ "$(tail -c1 "$file" | wc -l)" -eq 0 ]; then
+                echo "Error: File '$file' does not end with a newline."
+                MISSING_NEWLINE=true
+              fi
+            fi
+          done
+          if [ "$MISSING_NEWLINE" = true ]; then
+            exit 1
+          fi
