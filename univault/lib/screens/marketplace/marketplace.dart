@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 import '../../models/study_material.dart';
 import 'material_detail.dart';
 import '../../services/firestore.dart';
@@ -314,9 +319,12 @@ class _MaterialCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 120,
-              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.vertical(top: Radius.circular(16))),
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              child: SizedBox(
+                height: 140,
+                child: _MaterialPreview(material: material),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -365,6 +373,235 @@ class _MaterialCard extends StatelessWidget {
                     child: const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
                   ),
                 ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact inline preview for marketplace cards.
+/// Mirrors the preview logic in MaterialDetailScreen but scaled for card use.
+class _MaterialPreview extends StatefulWidget {
+  final StudyMaterial material;
+
+  const _MaterialPreview({required this.material});
+
+  @override
+  State<_MaterialPreview> createState() => _MaterialPreviewState();
+}
+
+class _MaterialPreviewState extends State<_MaterialPreview> {
+  String? _localPdfPath;
+  bool _isPdfLoading = false;
+
+  bool get _isPdf =>
+      widget.material.type.name == 'pdf' ||
+      widget.material.fileURL.toLowerCase().contains('.pdf');
+
+  bool get _isDocx =>
+      widget.material.type.name == 'docx' ||
+      widget.material.fileURL.toLowerCase().contains('.docx');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isPdf && !kIsWeb) _downloadPdf();
+  }
+
+  Future<void> _downloadPdf() async {
+    if (_isPdfLoading) return;
+    setState(() => _isPdfLoading = true);
+    try {
+      final response = await http.get(Uri.parse(widget.material.fileURL));
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/preview_${widget.material.id}.pdf');
+      await file.writeAsBytes(response.bodyBytes);
+      if (mounted) setState(() => _localPdfPath = file.path);
+    } catch (e) {
+      debugPrint('Preview PDF download error: $e');
+    } finally {
+      if (mounted) setState(() => _isPdfLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Content layer
+        if (_isPdf) _buildPdfPreview() else _buildNonPdfPreview(),
+
+        // Gradient fade overlay (always shown in card — content is locked)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withOpacity(0.0),
+                    Colors.white.withOpacity(0.55),
+                    Colors.white.withOpacity(0.92),
+                  ],
+                  stops: const [0.2, 0.6, 1.0],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Lock badge at the bottom
+        Positioned(
+          bottom: 8,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 6,
+                  )
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.lock, size: 11, color: Color(0xFFB22222)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${widget.material.unlockCost} crédito${widget.material.unlockCost != 1 ? 's' : ''}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPdfPreview() {
+    if (kIsWeb) {
+      // Web can't use flutter_pdfview — show styled placeholder
+      return _buildPdfPlaceholder();
+    }
+    if (_isPdfLoading || _localPdfPath == null) {
+      return Container(
+        color: Colors.grey.shade100,
+        child: Center(
+          child: _isPdfLoading
+              ? const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Color(0xFFB22222),
+                  ),
+                )
+              : _buildPdfPlaceholder(),
+        ),
+      );
+    }
+    return PDFView(
+      filePath: _localPdfPath!,
+      enableSwipe: false,
+      autoSpacing: false,
+      pageFling: false,
+      pageSnap: false,
+      defaultPage: 0,
+      fitPolicy: FitPolicy.WIDTH,
+      preventLinkNavigation: true,
+    );
+  }
+
+  Widget _buildPdfPlaceholder() {
+    return Container(
+      color: const Color(0xFFFFF8F8),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.picture_as_pdf_outlined,
+                size: 36, color: Colors.red.shade300),
+            const SizedBox(height: 6),
+            Text(
+              'PDF',
+              style: TextStyle(
+                color: Colors.red.shade300,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNonPdfPreview() {
+    final isDocx = _isDocx;
+    final Color accentColor =
+        isDocx ? const Color(0xFF1565C0) : const Color(0xFFE65100);
+    final Color bgColor =
+        isDocx ? const Color(0xFFE3F2FD) : const Color(0xFFFFF3E0);
+    final IconData fileIcon =
+        isDocx ? Icons.description_outlined : Icons.slideshow_outlined;
+    final String typeTag = isDocx ? 'DOCX' : 'PPTX';
+
+    return Container(
+      color: Colors.grey.shade50,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withOpacity(0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Icon(fileIcon, size: 28, color: accentColor),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: accentColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                typeTag,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  letterSpacing: 1.0,
+                ),
               ),
             ),
           ],
