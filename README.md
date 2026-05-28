@@ -253,6 +253,7 @@ We may also add new user stories of some features that we want to implement but 
 <img width="1479" height="748" alt="Captura de ecrã 2026-05-22 144316" src="https://github.com/user-attachments/assets/21fa3129-1aa6-4753-b3c9-a49884bbf8be" />
 
 ### End 
+<img width="1118" height="869" alt="Captura de ecrã 2026-05-28 161642" src="https://github.com/user-attachments/assets/fe772282-afd5-4d1f-bb3d-c4d14c19b0c1" />
 
 ### Review: End of Sprint 3
 
@@ -279,8 +280,6 @@ The team implemented important functionalities such as opening study materials, 
 At the end of this sprint, the application achieved the objectives initially defined for the project. The platform is now fully functional and behaves according to the expected final version of UniVault.
 
 The work throughout the sprint was well distributed among team members, allowing the project to progress consistently and efficiently. Overall, Sprint 3 concluded the development process successfully, resulting in a stable final product ready for delivery.
-
-## Final Release
 
 ### Use of Artificial Intelligence
 
