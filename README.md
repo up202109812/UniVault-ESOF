@@ -315,3 +315,11 @@ flutter run
 ```
  
 Before running, start an Android emulator from Android Studio (AVD Manager) or connect a physical device with USB debugging enabled. If `flutter doctor` reports missing Android licences, run `flutter doctor --android-licenses` first.
+
+### Pitch
+
+O UniVault é uma plataforma criada para ajudar estudantes a encontrar e partilhar materiais de estudo de forma simples e organizada. Em vez de procurar apontamentos, resumos ou exames em grupos de WhatsApp, drives ou outras plataformas dispersas, os utilizadores encontram tudo num único local.
+
+Ao criar uma conta, cada estudante pode explorar materiais filtrando por curso ou unidade curricular, pesquisar conteúdos específicos e visualizar uma prévia antes de os desbloquear. O acesso aos materiais funciona através de um sistema de créditos: os utilizadores ganham créditos ao partilhar os seus próprios recursos e utilizam esses créditos para desbloquear conteúdos disponibilizados por outros estudantes. Além disso, cada utilizador possui um perfil onde pode gerir os materiais que partilhou, acompanhar os conteúdos que adquiriu e contribuir para o crescimento da comunidade académica.
+
+Em resumo, o UniVault transforma a partilha de conhecimento num processo mais organizado, acessível e colaborativo, ajudando os estudantes a estudar de forma mais eficiente.
