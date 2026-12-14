@@ -1,3 +1,32 @@
+# About this repository
+
+This is a copy of a university team project, originally developed by me (Camila Silva), alongside my colleagues Helena Rocha, João Martins and Manuel Sousa, for the **Software Engineering (ESOF)** course at **FEUP**, in the 2025/26 academic year.
+
+**UniVault** is a mobile app where students share study materials and use credits to unlock what others have shared.
+
+How it is built:
+
+- **App:** written in **Dart** with **Flutter**, using **Material Design** (Google's design system). The code has three layers: screens and widgets for the interface, models for the main entities (students, materials, courses, transactions), and a services layer that handles all communication with the backend.
+- **Backend:** **Firebase**, with no custom server.
+  - **Firebase Authentication** handles registration and login, and only accepts institutional emails (upXXXXXXXXX@up.pt).
+  - **Cloud Firestore** stores users, materials, courses and credit transactions.
+  - **Firebase Storage** holds the uploaded PDFs and files.
+- **Other libraries:** **file_picker** for choosing files to upload, **flutter_pdfview** to read PDFs inside the app, **http** for previews, and **url_launcher** to open files externally.
+- **Testing:** **flutter_test**, with unit tests for the models and the credit, filter and validation logic, widget tests for the main screens, and acceptance tests run against a fake version of the app that doesn't need Firebase.
+- **Process:** **Scrum** over three sprints, plus an initial sprint where we interviewed students to validate the requirements. We used user stories with acceptance criteria written in **Gherkin**, and tracked the work on a **GitHub Projects** board.
+
+The original development report follows below.
+
+<!-- ## Features to add 
+
+- Server-side credits with Cloud Functions and Firestore security rules, which stops users from cheating credits.
+- Ratings and reviews on materials, which students asked for in your interviews.
+- Duplicate detection by hashing uploaded files.
+- Author stats, such as download counts.
+- Dark mode and a Portuguese/English switch.
+
+-->
+
 # UniVault - Development Report
 
 Welcome to the documentation of UniVault - Your study resources, all in one place!
